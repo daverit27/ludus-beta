@@ -182,6 +182,17 @@ textarea{width:100%;min-height:180px;font:13px/1.45 ui-monospace,Menlo,monospace
 .label{display:block;font-weight:800;margin:14px 0 6px}
 .badge{display:inline-block;background:var(--ver);color:#fff;font-size:12px;font-weight:800;border-radius:99px;padding:2px 10px;vertical-align:middle}
 .badge.ok{background:var(--ok)}
+.tw{cursor:pointer;border-bottom:1.5px dotted color-mix(in srgb,currentColor 30%,transparent)}.tw:active{background:color-mix(in srgb,var(--och) 35%,transparent)}
+.tourt p,.boardc p,.letter p{margin:0 0 8px;font-size:20px;line-height:1.5}
+.letter{background:#f6ecd6;color:#2b2214;border-radius:6px;padding:18px 18px 10px;box-shadow:0 6px 18px rgba(40,25,5,.2);transform:rotate(-.6deg);margin:6px 2px 14px}
+.dlg{display:grid;gap:8px;margin:6px 0 14px}.bub{max-width:86%;padding:10px 14px;border-radius:16px;font-size:19px;line-height:1.4}
+.bub.l{background:var(--card);border:1.5px solid var(--line);border-bottom-left-radius:4px}.bub.r{background:color-mix(in srgb,var(--blue) 18%,var(--card));justify-self:end;border-bottom-right-radius:4px}
+.who{display:block;font-size:12px;font-weight:800;color:var(--ver);letter-spacing:.05em}
+.rid{display:grid;grid-template-columns:44px 1fr;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px;font-size:19px;line-height:1.45}
+.rn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--och);color:#3a2604;font-weight:800}
+.boardc{background:#23342b;color:#eef3e6;border:8px solid #6b4a2b;border-radius:10px;padding:16px 16px 8px;margin:6px 0 14px}
+.gloss{position:fixed;left:12px;right:12px;bottom:18px;max-width:536px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center;z-index:12;box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:16px}
+.gloss img{width:56px;height:56px;border-radius:10px;object-fit:cover}.gloss small{opacity:.75}
 </style>
 <div id="app"></div>
 <nav class="tabs" id="tabs" hidden></nav>
@@ -411,6 +422,7 @@ function level(id){
    <button class="step ${st.read?'done':''}" data-a="read" data-id="${id}"><span class="ic">${st.read?'✓':'2'}</span><span><b>${L2('Legē','read')}</b><p>Lines ${l.lines} of Chapter I in your book.</p></span></button>
    <div class="step ${st.games?'done':''}"><span class="ic">${st.games>=2?'✓':'3'}</span><span><b>${L2('Lūde','play')}</b><p>Play at least two games, then test yourself.</p><div class="games">${gm.map(g=>`<button data-a="play" data-m="${g[0]}" data-id="${id}"><b class="la">${g[1]}</b>${enOn()?`<span class="cap" style="margin:0">${g[2]}</span>`:''}${g[3]?`<em>${g[3]}</em>`:''}</button>`).join('')}</div></span></div>
    <button class="step ${st.pass?'done':''} ${st.read?'':'lock'}" data-a="${st.read?'check':'needread'}" data-id="${id}"><span class="ic">${st.pass?'✓':'4'}</span><span><b>${L2('Probā','test yourself')}</b><p>${st.pass?`Passed${st.bc!=null?` · best ${st.bc}/10`:''}. Take it again any time.`:'10 questions. Get 8 right to open the next level.'}</p></span></button>
+   <div class="step ${STORIES.filter(s=>s.lv===id).every(s=>(S.st||{})[s.id])?'done':''} ${st.pass?'':'lock'}"><span class="ic">5</span><span><b>${L2('Fābulae','stories')}</b><p>${st.pass?'Two short stories with this level’s words, in new places.':'Pass the checkpoint to open two stories.'}</p>${st.pass?`<div style="display:grid;gap:0">${STORIES.filter(s=>s.lv===id).map(storyRow).join('')}</div>`:''}</span></div>
   </div>
   <details><summary>Words in this level (${l.items.length})</summary><ul class="wl">${l.items.map(o=>`<li><i class="t b${box(o.k)}"></i><span class="la">${esc(o.la)}</span><span>${esc(o.en)}</span></li>`).join('')}</ul></details></div>`;
   window.scrollTo(0,0)}
@@ -456,7 +468,7 @@ function draw(){({flash:dFlash,match:dMatch,round:dQ,pro:dPro})[G.mode]()}
 const cb=()=>G.combo>1?`×${G.combo}`:'';
 function dQ(){
   const it=G.q[G.i],o=it.o;G.lock=false;G.it=it;
-  if(it.t==='tf')return dTF(o);if(it.t==='end')return dEnd(o);
+  if(it.t==='tf')return dTF(o);if(it.t==='end')return dEnd(o);if(it.t==='sq')return dSQ(o);
   const b=box(o.k);let t=it.t;
   if(t==='auto')t=b>=3||(b===2&&Math.random()<.5)?'type':(o.img&&Math.random()<.45?'pic':'mc');
   if(t==='type')return dType(o);
@@ -521,16 +533,17 @@ function end(){
   const n=G.mode==='flash'?G.score+G.miss.length:G.n;
   if(G.mode==='match'){G.xp=Math.max(10,30-G.wrong*3);line=`${secs} seconds · ${G.wrong} slip${G.wrong===1?'':'s'}`;if(st&&(!st.bm||secs<st.bm))st.bm=secs}
   else line=`${G.score} / ${n} correct`;
-  if(st&&kind!=='check'){st.games=(st.games||0)+1;if(kind==='flash')st.bf=Math.max(st.bf||0,G.score);if(kind==='quiz')st.bq=Math.max(st.bq??0,G.score);if(kind==='tf')st.bt=Math.max(st.bt??0,G.score)}
+  if(st&&kind!=='check'&&kind!=='story'){st.games=(st.games||0)+1;if(kind==='flash')st.bf=Math.max(st.bf||0,G.score);if(kind==='quiz')st.bq=Math.max(st.bq??0,G.score);if(kind==='tf')st.bt=Math.max(st.bt??0,G.score)}
   if(kind==='check'&&st){st.bc=Math.max(st.bc??0,G.score);if(G.score>=8&&!st.pass){st.pass=1;passNow=true;G.xp+=30}}
+  if(kind==='story'){S.st=S.st||{};const p=S.st[G.s.id]||(S.st[G.s.id]={});p.best=Math.max(p.best||0,G.score);p.n=(p.n||0)+1;if(p.n===1)G.xp+=15}
   if(kind==='rcheck'){const r=lvs('c1rev');r.bc=Math.max(r.bc??0,G.score);if(G.score>=12&&!r.pass){r.pass=1;passNow=true;G.xp+=50}}
   if(kind==='check'||kind==='rcheck'){const need=kind==='check'?8:12;extra=passNow?`<p class="lead"><b>Passed!</b> ${kind==='check'?(ORDER[ORDER.indexOf(id)+1]==='c1rev'?'The Chapter I review is open.':'The next level is open.'):'Chapter I is complete. Optimē!'}</p>`:(G.score>=need?'<p class="lead">Passed again. Well done.</p>':`<p class="lead">You need ${need} to pass. You’re close. Play a game or two, then try again.</p>`)}
   addXP(G.xp);S.log.push({d:today(),m:kind,l:id||'mix',sc:G.score,n,s:secs});S.log=S.log.slice(-300);save();
   const p=G.score/Math.max(1,n),msg=p>=1?['Optimē!','excellent!']:p>=.7?['Bene!','well done!']:['Bonum initium!','a good start'];
-  const back=id&&l?`<button class="ghost" data-a="back" data-id="${id}">Back to the level</button>`:id==='c1rev'?'<button class="ghost" data-a="review">Back to the review</button>':'<button class="ghost" data-a="tab" data-id="practice">Back to practice</button>';
+  const back=kind==='story'?'<button class="ghost" data-a="slist">More stories</button>':id&&l?`<button class="ghost" data-a="back" data-id="${id}">Back to the level</button>`:id==='c1rev'?'<button class="ghost" data-a="review">Back to the review</button>':'<button class="ghost" data-a="tab" data-id="practice">Back to practice</button>';
   app.innerHTML=`<div class="board end"><div class="burst">${burst()}</div><h2 class="la">${passNow?'Probātum!':msg[0]}</h2><p class="ask">${passNow?'passed!':msg[1]}</p><p style="font-size:20px;font-weight:800;margin:10px 0 0">${line}</p><p class="ask">+${G.xp} XP · today ${S.days[today()]} / ${goalXP()}</p>${extra}
   ${G.miss.length?`<div class="missed"><b>Worth another look</b>${[...new Set(G.miss)].map(o=>`<div><b class="la">${esc(o.la)}</b>${o.en?` · ${esc(o.en)}`:''}</div>`).join('')}</div>`:''}
-  ${passNow&&kind==='check'?'<button class="next" data-a="tab" data-id="today">Continue</button>':`<button class="next" data-a="again">Iterum! (again)</button>`}${back}</div>`;G.done_=1}
+  ${passNow&&kind==='check'?'<button class="next" data-a="tab" data-id="today">Continue</button>':(kind==='story'?`<button class="next" data-a="story" data-id="${G.s.id}">Read it again</button>`:`<button class="next" data-a="again">Iterum! (again)</button>`)}${back}</div>`;G.done_=1}
 
 /* ================= REVIEW ================= */
 function review(){const r=lvs('c1rev');clearInterval(timer);G=null;TAB='path';setTabs('path');
@@ -543,10 +556,88 @@ function review(){const r=lvs('c1rev');clearInterval(timer);G=null;TAB='path';se
    <button class="step" data-a="tab" data-id="tutor"><span class="ic">4</span><span><b>Tell your tutor</b><p>Export your stats so your AI can see what’s strong and what needs work.</p></span></button>
   </div></div>`;window.scrollTo(0,0)}
 
+/* ================= FĀBULAE (stories: only words up to each level) ================= */
+const STORIES=[
+{id:'s1a',lv:'c1l1',layout:'tour',t:'Eurōpa, Asia, Āfrica',en:'A tour of the map',map:['Rōma','Italia','Graecia','Hispānia','Gallia','Aegyptus','Syria','Arabia','Britannia'],
+ lines:['Rōma in Italiā est. Italia in Eurōpā est.','Graecia quoque in Eurōpā est.','Hispānia et Gallia in Eurōpā sunt.','Aegyptus nōn in Eurōpā est, sed in Āfricā.','Syria et Arabia in Asiā sunt.','Ubi est Britannia? Britannia quoque in Eurōpā est.'],
+ q:[['Ubi est Rōma?',['Rōma in Italiā est.','Rōma in Graeciā est.','Rōma in Āfricā est.']],['Estne Aegyptus in Eurōpā?',['Aegyptus nōn in Eurōpā, sed in Āfricā est.','Aegyptus in Eurōpā est.','Aegyptus in Asiā est.']],['Ubi sunt Syria et Arabia?',['Syria et Arabia in Asiā sunt.','Syria et Arabia in Eurōpā sunt.','Syria et Arabia in Āfricā sunt.']]]},
+{id:'s1b',lv:'c1l1',layout:'dialogue',t:'Ubi est Gallia?',en:'Lūcius and Claudia talk',
+ lines:[['Lūcius','Ubi est Gallia?'],['Claudia','Gallia in Eurōpā est.'],['Lūcius','Estne Germānia quoque in Eurōpā?'],['Claudia','Germānia quoque in Eurōpā est.'],['Lūcius','Estne Syria in Eurōpā?'],['Claudia','Syria nōn in Eurōpā est, sed in Asiā.'],['Lūcius','Et Aegyptus? Ubi est Aegyptus?'],['Claudia','Aegyptus in Āfricā est.']],
+ q:[['Ubi est Gallia?',['Gallia in Eurōpā est.','Gallia in Asiā est.','Gallia in Āfricā est.']],['Estne Syria in Eurōpā?',['Syria nōn in Eurōpā, sed in Asiā est.','Syria in Eurōpā est.','Syria in Āfricā est.']],['Ubi est Aegyptus?',['Aegyptus in Āfricā est.','Aegyptus in Italiā est.','Aegyptus in Asiā est.']]]},
+{id:'s2a',lv:'c1l2',layout:'letter',t:'Salvē ē Siciliā',en:'A postcard from Sicily',from:'Lūcius',to:'Claudia',img:'insula',
+ lines:['Sicilia īnsula magna est.','Sicilia in Eurōpā est, nōn in Āfricā.','Melita quoque īnsula est, sed īnsula parva.','Sicilia et Melita īnsulae sunt.','Ubi est Rōma? Rōma nōn in Siciliā, sed in Italiā est.'],
+ q:[['Estne Sicilia īnsula parva?',['Sicilia nōn īnsula parva, sed īnsula magna est.','Sicilia īnsula parva est.','Sicilia fluvius est.']],['Estne Melita īnsula?',['Melita īnsula parva est.','Melita fluvius magnus est.','Melita in Asiā est.']],['Ubi est Rōma?',['Rōma in Italiā est.','Rōma in Siciliā est.','Rōma in Melitā est.']]]},
+{id:'s2b',lv:'c1l2',layout:'tour',t:'Fluviī',en:'A tour of the rivers',map:['Nīlus','Rhēnus','Dānuvius','Tiberis'],
+ lines:['Nīlus fluvius est. Nīlus in Āfricā est.','Nīlus fluvius magnus est.','Rhēnus quoque fluvius magnus est, sed Rhēnus in Eurōpā est.','Ubi est Tiberis? Tiberis in Italiā est.','Tiberis nōn fluvius magnus, sed fluvius parvus est.','Rhēnus et Dānuvius fluviī magnī sunt.'],
+ q:[['Ubi est Nīlus?',['Nīlus in Āfricā est.','Nīlus in Eurōpā est.','Nīlus in Italiā est.']],['Estne Tiberis fluvius magnus?',['Tiberis nōn fluvius magnus, sed fluvius parvus est.','Tiberis fluvius magnus est.','Tiberis īnsula est.']],['Suntne Rhēnus et Dānuvius fluviī parvī?',['Rhēnus et Dānuvius nōn fluviī parvī, sed fluviī magnī sunt.','Rhēnus et Dānuvius fluviī parvī sunt.','Rhēnus et Dānuvius īnsulae sunt.']]]},
+{id:'s3a',lv:'c1l3',layout:'letter',t:'Salvē ē Graeciā',en:'A letter from Greece',from:'Lūcius',to:'Claudia',img:'multi',
+ lines:['Graecia in Eurōpā est.','In Graeciā multae īnsulae sunt et multa oppida.','Sparta oppidum Graecum est.','Delphī quoque oppidum Graecum est, sed oppidum parvum.','Crēta īnsula Graeca est.','Tusculum nōn oppidum Graecum, sed oppidum Rōmānum est.'],
+ q:[['Estne Sparta oppidum Rōmānum?',['Sparta nōn oppidum Rōmānum, sed oppidum Graecum est.','Sparta oppidum Rōmānum est.','Sparta īnsula est.']],['Suntne in Graeciā multae īnsulae?',['In Graeciā multae īnsulae sunt.','In Graeciā paucae īnsulae sunt.','In Graeciā īnsulae nōn sunt.']],['Estne Delphī oppidum magnum?',['Delphī nōn oppidum magnum, sed oppidum parvum est.','Delphī oppidum magnum est.','Delphī fluvius est.']]]},
+{id:'s3b',lv:'c1l3',layout:'dialogue',t:'Multī aut paucī?',en:'Many or few?',
+ lines:[['Claudia','Suntne in Arabiā multī fluviī?'],['Lūcius','In Arabiā nōn multī, sed paucī fluviī sunt.'],['Claudia','Et in Galliā?'],['Lūcius','In Galliā multī fluviī sunt.'],['Claudia','Ubi est Brundisium?'],['Lūcius','Brundisium in Italiā est. Brundisium oppidum Rōmānum est, et oppidum magnum.'],['Claudia','Estne Tusculum quoque oppidum magnum?'],['Lūcius','Tusculum nōn magnum, sed parvum oppidum est.']],
+ q:[['Suntne in Arabiā multī fluviī?',['In Arabiā paucī fluviī sunt.','In Arabiā multī fluviī sunt.','In Arabiā fluviī magnī sunt.']],['Ubi est Brundisium?',['Brundisium in Italiā est.','Brundisium in Graeciā est.','Brundisium in Galliā est.']],['Estne Tusculum oppidum magnum?',['Tusculum nōn magnum, sed parvum oppidum est.','Tusculum oppidum magnum est.','Tusculum īnsula Graeca est.']]]},
+{id:'s4a',lv:'c1l4',layout:'riddle',t:'Quid est?',en:'Three riddles',
+ lines:[['I','Fluvius magnus est. In Āfricā est, nōn in Eurōpā. Quid est?'],['II','Oppidum est, sed nōn oppidum Rōmānum: oppidum Graecum est. In Graeciā est. Quid est?'],['III','Magnum est! In Eurōpā, in Asiā et in Āfricā est. Hispānia, Gallia et Aegyptus prōvinciae sunt. Quid est?']],
+ q:[['Quid est I?',['Nīlus est.','Rhēnus est.','Tiberis est.']],['Quid est II?',['Sparta est.','Brundisium est.','Tusculum est.']],['Quid est III?',['Imperium Rōmānum est.','Ōceanus Atlanticus est.','Graecia est.']]]},
+{id:'s4b',lv:'c1l4',layout:'tour',t:'Imperium Rōmānum',en:'How big is the Empire?',map:['Hispānia','Gallia','Britannia','Germānia','Ōceanus'],
+ lines:['Imperium Rōmānum magnum est.','In imperiō Rōmānō multae prōvinciae sunt.','Hispānia prōvincia Rōmāna est.','Gallia et Britannia quoque prōvinciae Rōmānae sunt.','Num Germānia prōvincia Rōmāna est? Nōn est! Germānia in imperiō Rōmānō nōn est.','Quid est Ōceanus Atlanticus? Ōceanus magnus est.'],
+ q:[['Estne Hispānia prōvincia Rōmāna?',['Hispānia prōvincia Rōmāna est.','Hispānia in imperiō Rōmānō nōn est.','Hispānia īnsula est.']],['Num Germānia prōvincia Rōmāna est?',['Germānia prōvincia Rōmāna nōn est.','Germānia prōvincia Rōmāna est.','Germānia īnsula Graeca est.']],['Quid est Ōceanus Atlanticus?',['Ōceanus magnus est.','Fluvius parvus est.','Prōvincia Rōmāna est.']]]},
+{id:'s5a',lv:'c1l5',layout:'dialogue',t:'Litterae et numerī',en:'A, B, C and I, II, III',
+ lines:[['Claudia','Quid est A?'],['Lūcius','A littera est. A littera prīma est.'],['Claudia','Et B?'],['Lūcius','B littera secunda est. C littera tertia est.'],['Claudia','Quid est III?'],['Lūcius','III numerus Rōmānus est.'],['Claudia','Num III magnus numerus est?'],['Lūcius','Nōn magnus, sed parvus numerus est! Mīlle magnus numerus est.']],
+ q:[['Quid est A?',['A littera prīma est.','A littera secunda est.','A numerus est.']],['Estne B littera prīma?',['B nōn prīma, sed secunda littera est.','B littera prīma est.','B littera tertia est.']],['Num III magnus numerus est?',['III nōn magnus, sed parvus numerus est.','III magnus numerus est.','III littera est.']]]},
+{id:'s5b',lv:'c1l5',layout:'board',t:'Vocābula',en:'Counting letters and syllables',
+ lines:['In vocābulō “ubi” trēs litterae sunt: U, B, I.','In vocābulō “nōn” trēs litterae sunt et ūna syllaba.','In vocābulō “īnsula” sex litterae et trēs syllabae sunt: īn-su-la.','Syllaba prīma “īn” est, syllaba secunda “su”, syllaba tertia “la”.','In vocābulō “fluvius” quoque trēs syllabae sunt: flu-vi-us.'],
+ q:[['Suntne in vocābulō “ubi” trēs litterae?',['In vocābulō “ubi” trēs litterae sunt.','In vocābulō “ubi” sex litterae sunt.','In vocābulō “ubi” mīlle litterae sunt.']],['Quid est syllaba prīma in vocābulō “īnsula”?',['Syllaba prīma “īn” est.','Syllaba prīma “su” est.','Syllaba prīma “la” est.']],['Num in vocābulō “nōn” trēs syllabae sunt?',['Nōn! In vocābulō “nōn” ūna syllaba est.','In vocābulō “nōn” trēs syllabae sunt.','In vocābulō “nōn” sex syllabae sunt.']]]}
+];
+/* every word form in the stories → [dictionary word, English] (forms of a word point to its base) */
+const LEX={};
+const lex=(forms,base,en)=>forms.split(' ').forEach(f=>LEX[f.toLowerCase()]=[base,en]);
+[['est','est','is'],['sunt','sunt','are'],['in','in','in'],['et','et','and'],['nōn','nōn','not'],['sed','sed','but'],['quoque','quoque','also, too'],['ubi','ubi?','where?'],
+ ['estne','est + -ne','is…? (a yes/no question)'],['suntne','sunt + -ne','are…? (a yes/no question)'],
+ ['fluvius fluviī','fluvius','river'],['magnus magna magnum magnī magnae','magnus','big, large'],['parvus parva parvum parvī parvae','parvus','small'],['īnsula īnsulae','īnsula','island'],
+ ['oppidum oppida','oppidum','town'],['graecus graeca graecum graecī graecae','Graecus','Greek'],['rōmānus rōmāna rōmānum rōmānō rōmānī rōmānae','Rōmānus','Roman'],['multī multae multa','multī','many'],['paucī paucae pauca','paucī','few'],
+ ['num','num?','surely not…? (expects “no”)'],['quid','quid?','what?'],['ōceanus','ōceanus','ocean'],['imperium imperiō','imperium','empire'],['prōvincia prōvinciae','prōvincia','province'],
+ ['littera litterae','littera','letter (of the alphabet)'],['numerus numerī','numerus','number'],['vocābulum vocābulō vocābula','vocābulum','word'],['syllaba syllabae','syllaba','syllable'],
+ ['ūnus ūna','ūnus','one'],['trēs','trēs','three'],['sex','sex','six'],['mīlle','mīlle','a thousand'],['prīmus prīma','prīmus','first'],['secundus secunda','secundus','second'],['tertius tertia','tertius','third'],
+ ['salvē','salvē','hello'],['valē','valē','goodbye'],['ē','ē','from'],
+ ['eurōpa eurōpā','Eurōpa','Europe'],['asia asiā','Asia','Asia'],['āfrica āfricā','Āfrica','Africa'],['italia italiā','Italia','Italy'],['graecia graeciā','Graecia','Greece'],['hispānia hispāniā','Hispānia','Spain'],
+ ['gallia galliā','Gallia','Gaul (France)'],['germānia germāniā','Germānia','Germany'],['britannia britanniā','Britannia','Britain'],['aegyptus','Aegyptus','Egypt'],['syria syriā','Syria','Syria'],['arabia arabiā','Arabia','Arabia'],
+ ['rōma','Rōma','Rome'],['sicilia siciliā','Sicilia','Sicily'],['melita melitā','Melita','Malta'],['crēta','Crēta','Crete'],['nīlus','Nīlus','the Nile'],['rhēnus','Rhēnus','the Rhine'],['dānuvius','Dānuvius','the Danube'],['tiberis','Tiberis','the Tiber'],
+ ['sparta','Sparta','Sparta'],['delphī','Delphī','Delphi'],['brundisium','Brundisium','Brindisi'],['tusculum','Tusculum','Tusculum, near Rome'],['atlanticus','Atlanticus','Atlantic'],
+ ['lūcius','Lūcius','Lucius (a man’s name)'],['claudia','Claudia','Claudia (a woman’s name)']].forEach(([f,b,e])=>lex(f,b,e));
+const NEWW=['salvē','valē','ē','lūcius','claudia','atlanticus'];
+const storyOpen=s=>passed(s.lv);
+function tokens(t){return t.split(/(\p{L}+)/u).map(p=>{const k=p.toLowerCase();return LEX[k]?`<span class="tw" role="button" tabindex="0" data-a="tw" data-w="${esc(k)}">${esc(p)}</span>`:esc(p)}).join('')}
+function storyBody(s){
+  if(s.layout==='dialogue')return `<div class="dlg">${s.lines.map(([who,t],i)=>`<div class="bub ${i%2?'r':'l'}"><span class="who la">${who}</span><span class="la">${tokens(t)}</span></div>`).join('')}</div>`;
+  if(s.layout==='letter')return `${PIC(s.img)}<div class="letter la"><p>${tokens('Salvē, '+s.to+'!')}</p>${s.lines.map(t=>`<p>${tokens(t)}</p>`).join('')}<p style="text-align:right">${tokens('Valē! '+s.from)}</p></div>`;
+  if(s.layout==='riddle')return s.lines.map(([n,t])=>`<div class="rid"><span class="rn la">${n}</span><span class="la">${tokens(t)}</span></div>`).join('');
+  if(s.layout==='board')return `<div class="boardc la">${s.lines.map(t=>`<p>${tokens(t)}</p>`).join('')}</div>`;
+  return `${MAP(s.map||[])}<div class="tourt la">${s.lines.map(t=>`<p>${tokens(t)}</p>`).join('')}</div>`}
+function readStory(id){const s=STORIES.find(x=>x.id===id);tabsEl.hidden=true;G={mode:'story',s,id:s.lv,t0:Date.now()};
+  app.innerHTML=`<div class="game"><div class="gtop"><button class="x" data-a="squit" aria-label="Back">✕</button><span style="flex:1"></span></div><div class="board">
+  <p class="ask">${L2('Fābula','story')} · ${esc(s.en)}</p><h2 class="la" style="margin:0 0 8px">${esc(s.t)}</h2>${storyBody(s)}
+  <p class="cap">Tap any word you’re not sure of. Read it once to understand, then once more out loud.</p><button class="big" data-a="sq">${enOn()?'Answer 3 questions':'Respondē!'}</button></div></div>`;window.scrollTo(0,0)}
+function wordTap(k){const [base,en]=LEX[k];S.taps=S.taps||{};S.taps[base]=(S.taps[base]||0)+1;save();const it=ALL.find(x=>x.la===base),img=it&&it.img;
+  const old=document.querySelector('.gloss');if(old)old.remove();const d=document.createElement('div');d.className='gloss';
+  d.innerHTML=`${img?`<img src="${IMG[img]}" alt="">`:''}<span><b class="la">${esc(base)}</b>${base.toLowerCase()!==k&&!base.includes('+')?` <small>(${esc(k)})</small>`:''}<br>${esc(en)}${NEWW.includes(k)?' <small>· new word</small>':''}</span>`;
+  document.body.appendChild(d);clearTimeout(wordTap.t);wordTap.t=setTimeout(()=>d.remove(),3500)}
+function storyQs(){const s=G.s,r=G.resume;G.mode='round';G.kind='story';G.q=s.q.map(([qq,o])=>({t:'sq',o:{la:qq,opts:o,k:'sq|'+qq}}));G.n=G.q.length;G.i=r?r.i:0;G.score=r?r.sc:0;G.combo=0;G.xp=0;G.miss=[];G.resume=null;draw()}
+function dSQ(o){G.sopts=shuf(o.opts.map((t,j)=>({t,ok:j===0})));
+  app.innerHTML=frame(`<p class="ask">${enOn()?'Pick the right answer':'Respondē'}</p><div class="pw la" style="font-size:clamp(21px,6vw,28px)">${esc(o.la)}</div><div class="opts">${G.sopts.map((x,j)=>`<button class="opt la" style="font-size:16px" data-a="sqans" data-j="${j}">${esc(x.t)}</button>`).join('')}</div><div class="fb" id="fb"></div><button class="ghost" data-a="sreread">Read the story again</button>`,cb())}
+function ansSQ(j){if(G.lock)return;G.lock=true;const o=G.it.o,ok=G.sopts[j].ok,bs=app.querySelectorAll('.opt');bs[G.sopts.findIndex(x=>x.ok)].classList.add('right');if(!ok)bs[j].classList.add('wrong');rec(o,ok,'sq');tone(ok);const fb=document.getElementById('fb');
+  if(ok){G.score++;G.combo++;G.xp+=8;fb.className='fb on good';fb.innerHTML='<b>Rēctē!</b> +8 XP';setTimeout(nextQ,900)}
+  else{G.combo=0;G.miss.push({la:o.la,en:o.opts[0]});fb.className='fb on oops';fb.innerHTML=`<span class="la">${esc(o.opts[0])}</span><button class="next" data-a="next">Next</button>`}}
+function storyList(){tabsEl.hidden=false;setTabs('practice');TAB='practice';
+  app.innerHTML=`<div class="top"><div class="wrap"><button class="back" data-a="tab" data-id="practice">← ${enOn()?'Practice':'Exercitātiō'}</button><h1 class="la">Fābulae</h1><p style="margin:4px 0 0;opacity:.9">Short stories using only words you know</p></div></div><div class="wrap">
+  ${LEVELS.map(l=>`<h3 class="sec">Level ${l.n} · <span class="la">${l.t}</span></h3>${STORIES.filter(s=>s.lv===l.id).map(storyRow).join('')}`).join('')}</div>`;window.scrollTo(0,0)}
+function storyRow(s){const op=storyOpen(s),st=(S.st||{})[s.id];return `<button class="lvl ${op?(st?'done':''):'lock'}" data-a="${op?'story':'slocked'}" data-id="${s.id}"><span class="n">${({tour:'⌖',dialogue:'“”',letter:'✉',riddle:'?',board:'Aa'})[s.layout]}</span><span><b class="la">${esc(s.t)}</b><small>${esc(s.en)}${st?` · ${st.best}/3`:''}</small></span><span>${st?'✓':op?'›':''}</span></button>`}
+
 /* ================= PRACTICE / LŪDĪ ================= */
 function practice(){const seen=ALL.filter(o=>S.w[o.k]&&S.w[o.k].s),due=dueList();
   app.innerHTML=`<div class="top"><div class="wrap"><h1 class="la">Exercitātiō</h1><p style="margin:4px 0 0;opacity:.9">Make what you’ve learned stick</p></div></div><div class="wrap">
-  ${seen.length?`<button class="card cont lift" style="grid-template-columns:1fr auto" data-a="due"><span><h2>Daily review</h2><p>${due.length?`${due.length} word${due.length>1?'s':''} due today.`:'Nothing due. 10 questions on your weakest words.'}</p></span><span class="badge ${due.length?'':'ok'}">${due.length||'✓'}</span></button>
+  ${seen.length||STORIES.some(storyOpen)?`<button class="card cont lift" style="grid-template-columns:1fr auto" data-a="due"><span><h2>Daily review</h2><p>${due.length?`${due.length} word${due.length>1?'s':''} due today.`:'Nothing due. 10 questions on your weakest words.'}</p></span><span class="badge ${due.length?'':'ok'}">${due.length||'✓'}</span></button>
+  <button class="card cont" style="grid-template-columns:1fr auto" data-a="slist"><span><h2 class="la">Fābulae</h2><p>${STORIES.filter(storyOpen).length} short stories using only words you know. New ones open as you pass levels.</p></span><span class="badge ok">${STORIES.filter(s=>(S.st||{})[s.id]).length}/${STORIES.filter(storyOpen).length}</span></button>
   <div class="row2" style="margin-top:12px"><button class="mini" data-a="mix" data-m="quiz"><b class="la">Certāmen</b><span>Mixed quiz, all your words</span></button><button class="mini" data-a="mix" data-m="match"><b class="la">Pārēs</b><span>Match race</span></button><button class="mini" data-a="mix" data-m="flash"><b class="la">Chartae</b><span>Flashcards</span></button><button class="mini" data-a="mix" data-m="tf"><b class="la">Vērum aut falsum</b><span>Sentences from levels you’ve read</span></button></div>`
   :'<div class="card lift"><h2>Nothing to practise yet</h2><p>Start the first level on the Path, and your words will gather here.</p><button class="big" data-a="tab" data-id="path">Go to the Path</button></div>'}</div>`}
 function ludi(){app.innerHTML=`<div class="top"><div class="wrap"><h1 class="la">Lūdī</h1><p style="margin:4px 0 0;opacity:.9">For when you’re not in the mood to study</p></div></div><div class="wrap">
@@ -582,12 +673,14 @@ function tutorTab(){const ai=S.prof?.ai&&S.prof.ai!=='None yet'?S.prof.ai:'your 
    <div class="row2" style="margin-top:8px"><button class="mini" data-a="copyp" data-k="chat"><b>Latin chat</b><span>Talk in Latin at your level</span></button><button class="mini" data-a="copyp" data-k="story"><b>A story</b><span>Short story with your words</span></button><button class="mini" data-a="copyp" data-k="quiz"><b>Quiz me</b><span>Recall practice</span></button><button class="mini" data-a="copyp" data-k="pensa"><b>Check my Pēnsa</b><span>The book’s exercises</span></button></div></div>
   <div class="card"><span class="cap" style="margin:0">Step 3 · every week or so</span><h2>Progress report</h2><p>Copy your stats and paste them to your tutor. It will see your strong and weak spots and suggest what to practise.</p><button class="big blue" data-a="copyp" data-k="report">Copy progress report</button></div></div>`}
 function report(){const pct=(c,n)=>n?Math.round(c/n*100)+'%':'–',o=[],p=S.prof||{};
-  o.push('LŪDUS LATĪNUS — progress report',`Exported ${today()}${p.name?` · ${p.name}`:''}`,`Now at: ${curLevel()} · total XP ${S.xp} · streak ${streak()} days · days practised ${Object.keys(S.days).length}`,`Words gold (right on 3+ different days): ${mastered(ALL)}/${ALL.length} · due for review: ${dueList().length}`,'','LEVELS');
+  o.push('LŪDUS LATĪNUS — progress report',`Exported ${today()}${p.name?` · ${p.name}`:''}`,`Now at: ${curLevel()} · total XP ${S.xp} · streak ${streak()} day${streak()===1?'':'s'} · days practised ${Object.keys(S.days).length}`,`Words gold (right on 3+ different days): ${mastered(ALL)}/${ALL.length} · due for review: ${dueList().length}`,'','LEVELS');
   LEVELS.forEach(l=>{const st=lvs(l.id);let c=0,w=0;l.items.forEach(x=>{const s=S.w[x.k];if(s){c+=s.c;w+=s.w}});o.push(`- Level ${l.n} (lines ${l.lines}): ${st.pass?'passed':unlocked(l.id)?'open':'locked'}${st.bc!=null?`, checkpoint best ${st.bc}/10`:''}, word accuracy ${pct(c,c+w)}`)});
   const weak=ALL.map(x=>({x,s:S.w[x.k]})).filter(a=>a.s&&a.s.w>0).sort((a,b)=>b.s.w/b.s.s-a.s.w/a.s.s).slice(0,12);
   o.push('','WEAKEST WORDS');if(!weak.length)o.push('- none yet');weak.forEach(({x,s})=>o.push(`- ${x.la} = ${x.en}: ${s.c} right / ${s.w} wrong${s.el>s.le?'; harder English→Latin':s.le>s.el?'; harder Latin→English':''}${s.ty.length?'; typed: '+s.ty.map(t=>'"'+t+'"').join(', '):''}`));
   const mac=ALL.filter(x=>S.w[x.k]&&S.w[x.k].m);if(mac.length)o.push('','RIGHT LETTERS, MISSING LONG MARKS',mac.map(x=>x.la).join(', '));
-  const tfw=LEVELS.flatMap(l=>l.tfs).concat(ENDS).filter(x=>S.w[x.k]&&S.w[x.k].w);if(tfw.length){o.push('','SENTENCES MISSED');tfw.forEach(x=>o.push(`- ${x.la}`))}
+  const tfw=LEVELS.flatMap(l=>l.tfs).concat(ENDS).filter(x=>S.w[x.k]&&S.w[x.k].w);if(tfw.length){o.push('','SENTENCES MISSED');tfw.forEach(x=>o.push(`- ${x.la}${x.v!=null?` (it’s ${x.v?'true':'false'})`:x.o?` (answer: ${x.o[x.a]})`:''}`))}
+  const taps=Object.entries(S.taps||{}).sort((a,b)=>b[1]-a[1]).slice(0,12);if(taps.length)o.push('','WORDS LOOKED UP IN STORIES',taps.map(([w,n])=>`${w} ×${n}`).join(', '));
+  const sd=STORIES.filter(s=>(S.st||{})[s.id]);if(sd.length)o.push('','STORIES READ',sd.map(s=>`${s.t} (questions ${S.st[s.id].best}/3)`).join(', '));
   o.push('','Please look at my strengths and weak spots and suggest what to practise next.');return o.join('\n')}
 async function copyText(t,label){try{await navigator.clipboard.writeText(t);toast(label||'Copied. Now paste it to your AI.')}catch(e){sheet('Copy this',t)}}
 function sheet(title,text){const m=document.createElement('div');m.style.cssText='position:fixed;inset:0;background:rgba(10,8,5,.55);display:flex;align-items:flex-end;justify-content:center;z-index:9';m.dataset.a='closesheet';
@@ -617,12 +710,14 @@ const A={
  go(b){const a=b.dataset.act,id=b.dataset.id;if(a==='pro')startPro(id);else if(a==='read')readStep(id);else if(a==='level')level(id);else if(a==='check')start('check',id);else if(a==='review')review();else shell('practice')},
  due(){const d=dueList(),seen=ALL.filter(o=>S.w[o.k]&&S.w[o.k].s);const q=shuf(d).slice(0,10);const rest=pick(seen.filter(o=>!q.includes(o)),10-q.length);start('quiz',null,{pool:seen,q:q.concat(rest).map(o=>({t:'auto',o}))})},
  mix(b){const seen=ALL.filter(o=>S.w[o.k]&&S.w[o.k].s);const m=b.dataset.m;if(m==='tf'){const src=LEVELS.filter(x=>lvs(x.id).read).flatMap(x=>x.tfs);if(!src.length)return toast('Read a level first');return start('tf',null,{q:pick(src,Math.min(10,src.length)).map(o=>({t:'tf',o}))})}if(seen.length<4)return toast('Play a few more words first');start(m,null,{pool:seen})},
- level(b){level(b.dataset.id)},review,pro(b){startPro(b.dataset.id)},read(b){readStep(b.dataset.id)},
+ level(b){level(b.dataset.id)},review,
+ story(b){readStory(b.dataset.id)},slocked(){toast('Pass that level’s checkpoint to open this story')},slist:storyList,tw(b){wordTap(b.dataset.w)},sq(){storyQs()},sqans(b){ansSQ(+b.dataset.j)},
+ sreread(){const s=G.s,i=G.i,sc=G.score;readStory(s.id);G.resume={i,sc}},squit(){storyList()},pro(b){startPro(b.dataset.id)},read(b){readStep(b.dataset.id)},
  readdone(b){const st=lvs(b.dataset.id);if(!st.read){st.read=1;addXP(10)}save();level(b.dataset.id);toast('Now play the games')},
  needread(){toast('Read the lines in your book first (step 2)')},
  check(b){start('check',b.dataset.id)},play(b){start(b.dataset.m,b.dataset.id==='c1rev'?null:b.dataset.id,b.dataset.id==='c1rev'?{q:buildRound(b.dataset.m)}:{});if(b.dataset.id==='c1rev')G.id='c1rev'},
  back(b){b.dataset.id==='c1rev'?review():level(b.dataset.id)},
- quit(){if(!G)return shell(TAB);if(G.mode==='pro')return level(G.id);if(G.id==='c1rev')return review();if(G.id&&LV(G.id))return level(G.id);shell('practice')},
+ quit(){if(!G)return shell(TAB);if(G.kind==='story')return storyList();if(G.mode==='pro')return level(G.id);if(G.id==='c1rev')return review();if(G.id&&LV(G.id))return level(G.id);shell('practice')},
  again(){const id=G.id,m=G.mode==='round'?G.kind:G.mode;if(id==='c1rev'){start(m,null,{q:buildRound(m)});G.id='c1rev';return}if(!id){if(m==='quiz'||m==='flash'||m==='match')return A.mix({dataset:{m}});return shell('practice')}start(m,id)},
  ans(b){ansMC(+b.dataset.j)},pans(b){ansPic(+b.dataset.j)},next:nextQ,hint,check_(){},giveup(){checkType(true)},tf(b){ansTF(+b.dataset.v)},eans(b){ansEnd(+b.dataset.j)},
  flip(){document.getElementById('card').classList.toggle('flip');document.getElementById('fbtn').style.visibility='visible'},fc(b){ansFlash(b.dataset.ok==='1')},fcdir(){S.set.fcEn=!S.set.fcEn;save();dFlash()},
