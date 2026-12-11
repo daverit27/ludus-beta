@@ -182,6 +182,26 @@ textarea{width:100%;min-height:180px;font:13px/1.45 ui-monospace,Menlo,monospace
 .label{display:block;font-weight:800;margin:14px 0 6px}
 .badge{display:inline-block;background:var(--ver);color:#fff;font-size:12px;font-weight:800;border-radius:99px;padding:2px 10px;vertical-align:middle}
 .badge.ok{background:var(--ok)}
+.cwg{display:grid;gap:2px;justify-content:center;margin:4px auto 10px}
+.cwc{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:4px;font:800 17px Cinzel,serif;text-transform:uppercase;padding:0;display:grid;place-items:center}
+.cwc i{position:absolute;left:2px;top:0;font:700 9px Nunito,sans-serif;font-style:normal;color:var(--mute)}
+.cwc.sel{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 18%,var(--card))}.cwc.ok{background:color-mix(in srgb,var(--ok) 22%,var(--card))}
+.cwin{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.clues h4{margin:10px 0 4px;font-size:14px;color:var(--mute)}.clue{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:10px;min-height:40px}
+.clue.on{background:var(--soft)}.clue.ok{color:var(--ok)}.clue small{color:var(--mute)}
+.vdg{display:grid;gap:5px;justify-content:center;margin:6px 0 12px}.vdr{display:flex;gap:5px;justify-content:center}
+.vdc{display:grid;place-items:center;border:2px solid var(--line);border-radius:6px;font-weight:800;text-transform:uppercase}
+.vdc.f{border-color:var(--mute)}.vdc.g,.kb.g{background:var(--ok);border-color:var(--ok);color:#fff}.vdc.y,.kb.y{background:var(--och);border-color:var(--och);color:#2b1d03}.vdc.n,.kb.n{background:#5a5048;border-color:#5a5048;color:#ddd}
+.kbd{display:grid;gap:6px;margin-top:auto}.kbr{display:flex;gap:4px;justify-content:center}
+.kb{flex:1;max-width:40px;min-height:50px;border-radius:8px;background:var(--soft);font-weight:800;font-size:17px;text-transform:uppercase}.kb.wide{max-width:64px;flex:1.6;font-size:13px}
+.rnans{min-height:56px;border-bottom:3px solid var(--line);text-align:center;font-size:34px;margin:0 30px 10px}
+.rnk{display:grid;gap:8px;margin-top:8px}.rnk.r2n{grid-template-columns:repeat(3,1fr)}.rnk.n2r{grid-template-columns:repeat(3,1fr)}.rnk .kb{max-width:none;min-height:56px;font-size:22px;font-family:Cinzel,serif}.rnk .kb.go{text-transform:none;font:800 17px Nunito,sans-serif;background:var(--blue);color:#fff}
+.rsym{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.rsym span{display:grid;place-items:center;min-width:54px;padding:6px 8px;background:var(--card);border:1.5px solid var(--line);border-radius:10px;font-size:13px;color:var(--mute)}
+.rsym b{font-size:20px;color:var(--ink)}.rsym.big span{min-width:68px}.rsym.big b{font-size:26px}
+.rtab{display:grid;gap:6px;margin:8px 0}.rtab div{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.rtab small{width:100%;color:var(--mute);font-weight:800}
+.rtab span{display:grid;place-items:center;min-width:44px;padding:3px 5px;background:var(--card);border:1px solid var(--line);border-radius:8px;font-size:11px;color:var(--mute)}.rtab b{font-size:15px;color:var(--ink)}
+.rex{display:grid;gap:8px;margin:10px 0;font-size:19px}.rex div{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.rl h2{font:800 24px Cinzel,serif;margin:6px 0}
 .tw{cursor:pointer;border-bottom:1.5px dotted color-mix(in srgb,currentColor 30%,transparent)}.tw:active{background:color-mix(in srgb,var(--och) 35%,transparent)}
 .tourt p,.boardc p,.letter p{margin:0 0 8px;font-size:20px;line-height:1.5}
 .letter{background:#f6ecd6;color:#2b2214;border-radius:6px;padding:18px 18px 10px;box-shadow:0 6px 18px rgba(40,25,5,.2);transform:rotate(-.6deg);margin:6px 2px 14px}
@@ -640,8 +660,117 @@ function practice(){const seen=ALL.filter(o=>S.w[o.k]&&S.w[o.k].s),due=dueList()
   <button class="card cont" style="grid-template-columns:1fr auto" data-a="slist"><span><h2 class="la">Fābulae</h2><p>${STORIES.filter(storyOpen).length} short stories using only words you know. New ones open as you pass levels.</p></span><span class="badge ok">${STORIES.filter(s=>(S.st||{})[s.id]).length}/${STORIES.filter(storyOpen).length}</span></button>
   <div class="row2" style="margin-top:12px"><button class="mini" data-a="mix" data-m="quiz"><b class="la">Certāmen</b><span>Mixed quiz, all your words</span></button><button class="mini" data-a="mix" data-m="match"><b class="la">Pārēs</b><span>Match race</span></button><button class="mini" data-a="mix" data-m="flash"><b class="la">Chartae</b><span>Flashcards</span></button><button class="mini" data-a="mix" data-m="tf"><b class="la">Vērum aut falsum</b><span>Sentences from levels you’ve read</span></button></div>`
   :'<div class="card lift"><h2>Nothing to practise yet</h2><p>Start the first level on the Path, and your words will gather here.</p><button class="big" data-a="tab" data-id="path">Go to the Path</button></div>'}</div>`}
-function ludi(){app.innerHTML=`<div class="top"><div class="wrap"><h1 class="la">Lūdī</h1><p style="margin:4px 0 0;opacity:.9">For when you’re not in the mood to study</p></div></div><div class="wrap">
-  <div class="card lift"><h2>Coming soon</h2><p>Fun ways to use the Latin you’ve learned, a few minutes at a time:</p><ul class="tips"><li>Roman numerals challenge</li><li>Label things around your house</li><li>Mini-stories using only your words</li><li>Puzzles and speed rounds</li></ul></div></div>`}
+
+/* ================= LŪDĪ ================= */
+const plain=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function knownItems(){const r=LEVELS.filter(l=>lvs(l.id).read||passed(l.id));return (r.length?r:[LEVELS[0]]).flatMap(l=>l.items)}
+const gameWords=(min=3,max=9)=>knownItems().map(o=>({o,w:plain(o.la).replace(/[?\-]/g,'')})).filter(x=>/^[a-z]+$/.test(x.w)&&x.w.length>=min&&x.w.length<=max);
+function ludi(){const vd=(S.vd||{})[today()];
+  app.innerHTML=`<div class="top"><div class="wrap"><h1 class="la">Lūdī</h1><p style="margin:4px 0 0;opacity:.9">Games with the Latin you already know</p></div></div><div class="wrap">
+  <button class="card cont lift" style="grid-template-columns:1fr auto" data-a="vd"><span><span class="cap" style="margin:0">Once a day</span><h2 class="la">Verbum diēī</h2><p>Guess today’s hidden Latin word in six tries.</p></span><span class="badge ${vd?'ok':''}">${vd?(vd.win?'✓':'✗'):'new'}</span></button>
+  <button class="card cont" style="grid-template-columns:1fr auto" data-a="cw"><span><h2 class="la">Cruciverbum</h2><p>A crossword of your words. English clues, Latin answers.</p></span><span class="badge ok">${(S.cw||0)} solved</span></button>
+  <button class="card cont" style="grid-template-columns:1fr" data-a="rn"><span><h2 class="la">Numerī Rōmānī</h2><p>Learn how Roman numbers work, then play. There’s a help page whenever you’re stuck.</p></span></button>
+  <div class="card" style="opacity:.75"><h2>More coming</h2><p>Twisted word search, mosaic letter tiles, and a map game.</p></div></div>`}
+
+/* ---- Cruciverbum ---- */
+function genCross(list){let best=null;
+  for(let t=0;t<60;t++){const order=shuf(list).sort((a,b)=>b.w.length-a.w.length+(Math.random()-.5)*3);const g=new Map(),dirs=new Map(),placed=[];
+    const K=(r,c)=>r+','+c;
+    const fits=(w,r,c,d)=>{const dr=d==='d'?1:0,dc=d==='a'?1:0;let cross=0;if(g.has(K(r-dr,c-dc))||g.has(K(r+dr*w.length,c+dc*w.length)))return -1;
+      for(let i=0;i<w.length;i++){const rr=r+dr*i,cc=c+dc*i,cur=g.get(K(rr,cc));if(cur){if(cur!==w[i]||(dirs.get(K(rr,cc))||'').includes(d))return -1;cross++}else if(g.has(K(rr+dc,cc+dr))||g.has(K(rr-dc,cc-dr)))return -1}return cross};
+    const put=(x,r,c,d)=>{const dr=d==='d'?1:0,dc=d==='a'?1:0;for(let i=0;i<x.w.length;i++){const k=K(r+dr*i,c+dc*i);g.set(k,x.w[i]);dirs.set(k,(dirs.get(k)||'')+d)}placed.push({...x,r,c,d})};
+    put(order[0],0,0,'a');
+    for(const x of order.slice(1)){const cands=[];for(const [k,ch] of g){const [r,c]=k.split(',').map(Number);for(let i=0;i<x.w.length;i++)if(x.w[i]===ch)for(const d of ['a','d']){const r0=d==='d'?r-i:r,c0=d==='a'?c-i:c,f=fits(x.w,r0,c0,d);if(f>0)cands.push([f,r0,c0,d])}}
+      if(cands.length){cands.sort((a,b)=>b[0]-a[0]);const top=cands.filter(c=>c[0]===cands[0][0]);const [_,r,c,d]=top[Math.random()*top.length|0];put(x,r,c,d)}}
+    let r0=Infinity,c0=Infinity,r1=-Infinity,c1=-Infinity;for(const k of g.keys()){const [r,c]=k.split(',').map(Number);r0=Math.min(r0,r);c0=Math.min(c0,c);r1=Math.max(r1,r);c1=Math.max(c1,c)}
+    const W=c1-c0+1,H=r1-r0+1,score=placed.length*10-Math.max(W,H);
+    if((W<=12||!best)&&(!best||score>best.score||best.W>12))best={score,W,H,placed:placed.map(p=>({...p,r:p.r-r0,c:p.c-c0}))};
+    if(best&&best.placed.length===list.length&&best.W<=10)break}
+  const starts=[...new Set(best.placed.map(p=>p.r*100+p.c))].sort((a,b)=>a-b);best.placed.forEach(p=>p.n=starts.indexOf(p.r*100+p.c)+1);best.placed.sort((a,b)=>a.n-b.n||(a.d<b.d?-1:1));return best}
+function startCW(){const pool=gameWords(3,9);if(pool.length<4)return toast('Read a level or two first');
+  const chosen=pick(pool.map(x=>({...x,k:x.o.k})),Math.min(7,pool.length)).map(x=>({w:x.w,o:x.o}));
+  G={mode:'cw',cw:genCross(chosen),solved:new Set(),sel:0,t0:Date.now(),xp:0,miss:[]};tabsEl.hidden=true;dCW()}
+function dCW(){const c=G.cw,cs=Math.min(38,Math.floor((Math.min(innerWidth,560)-34-(c.W-1)*2)/c.W)),cells={};
+  c.placed.forEach((p,j)=>{for(let i=0;i<p.w.length;i++){const r=p.r+(p.d==='d'?i:0),cc=p.c+(p.d==='a'?i:0),k=r+','+cc;cells[k]=cells[k]||{ch:p.w[i],ws:[],n:0};cells[k].ws.push(j);if(i===0)cells[k].n=p.n}});
+  const sel=c.placed[G.sel],selCells=new Set();if(sel)for(let i=0;i<sel.w.length;i++)selCells.add((sel.r+(sel.d==='d'?i:0))+','+(sel.c+(sel.d==='a'?i:0)));
+  let grid='';for(let r=0;r<c.H;r++)for(let cc=0;cc<c.W;cc++){const k=r+','+cc,x=cells[k];grid+=x?`<button class="cwc ${selCells.has(k)?'sel':''} ${x.ws.some(j=>G.solved.has(j))?'ok':''}" data-a="cwcell" data-k="${k}" style="width:${cs}px;height:${cs}px">${x.n?`<i>${x.n}</i>`:''}${x.ws.some(j=>G.solved.has(j))?x.ch:''}</button>`:`<span style="width:${cs}px;height:${cs}px"></span>`}
+  const clue=(p,j)=>`<button class="clue ${j===G.sel?'on':''} ${G.solved.has(j)?'ok':''}" data-a="cwsel" data-j="${j}"><b>${p.n}</b> ${esc(p.o.en)} <small>(${p.w.length})</small>${G.solved.has(j)?` <span class="la">${esc(p.o.la.replace('?',''))}</span>`:''}</button>`;
+  const ac=c.placed.map((p,j)=>p.d==='a'?clue(p,j):'').join(''),dn=c.placed.map((p,j)=>p.d==='d'?clue(p,j):'').join('');
+  app.innerHTML=`<div class="game"><div class="gtop"><button class="x" data-a="lquit" aria-label="Quit">✕</button><div class="prog"><i style="width:${G.solved.size/c.placed.length*100}%"></i></div><span class="combo">${G.solved.size}/${c.placed.length}</span></div><div class="board">
+  <div class="cwg" style="grid-template-columns:repeat(${c.W},${cs}px)">${grid}</div>
+  ${sel&&!G.solved.has(G.sel)?`<div class="cwin"><p class="ask" style="margin:0 0 6px"><b>${sel.n} ${sel.d==='a'?'across':'down'}:</b> ${esc(sel.o.en)} (${sel.w.length} letters)</p><div style="display:flex;gap:8px"><input class="inp la" id="cwi" maxlength="${sel.w.length+2}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Latin…" style="font-size:20px;padding:10px 12px"><button class="go" data-a="cwgo" style="min-width:72px">Check</button></div><div style="display:flex;gap:8px;margin-top:6px"><button class="sm" data-a="cwhint" style="flex:1">Hint</button><button class="sm" data-a="cwshow" style="flex:1">Show me</button></div><div class="hint" id="cwh" style="min-height:0;margin:6px 0 0"></div></div>`:''}
+  <div class="clues">${ac?`<h4>Across</h4>${ac}`:''}${dn?`<h4>Down</h4>${dn}`:''}</div></div></div>`;
+  const i=document.getElementById('cwi');if(i)try{i.focus({preventScroll:true})}catch(e){}}
+function cwNext(){const c=G.cw;for(let k=1;k<=c.placed.length;k++){const j=(G.sel+k)%c.placed.length;if(!G.solved.has(j)){G.sel=j;G.h=0;return}}}
+function cwCheck(give){const p=G.cw.placed[G.sel],inp=document.getElementById('cwi'),v=inp?inp.value:'';if(!give&&!v.trim())return;
+  const ok=!give&&plain(v).replace(/[^a-z]/g,'')===p.w;rec(p.o,ok,'el',ok||give?'':v.trim());tone(ok);
+  if(ok||give){G.solved.add(G.sel);if(ok)G.xp+=G.h?6:10;else G.miss.push(p.o);if(ok&&exact(v)!==exact(p.o.la.replace('?','')))toast('Right! With long marks: '+p.o.la.replace('?',''));
+    if(G.solved.size===G.cw.placed.length)return cwDone();cwNext();dCW()}
+  else{inp.classList.add('shake');setTimeout(()=>inp.classList.remove('shake'),400);toast('Not quite. Check the spelling, or tap Hint')}}
+function cwDone(){S.cw=(S.cw||0)+1;G.xp+=15;addXP(G.xp);S.log.push({d:today(),m:'cw',l:'ludi',sc:G.cw.placed.length-G.miss.length,n:G.cw.placed.length,s:Math.round((Date.now()-G.t0)/1000)});save();
+  app.innerHTML=`<div class="board end"><div class="burst">${burst()}</div><h2 class="la">${G.miss.length?'Bene!':'Optimē!'}</h2><p class="ask">Crossword solved</p><p class="ask">+${G.xp} XP</p>${G.miss.length?`<div class="missed"><b>Worth another look</b>${G.miss.map(o=>`<div><b class="la">${esc(o.la)}</b> · ${esc(o.en)}</div>`).join('')}</div>`:''}<button class="next" data-a="cw">Another crossword</button><button class="ghost" data-a="tab" data-id="ludi">Back to Lūdī</button></div>`}
+
+/* ---- Verbum diēī ---- */
+function vdWord(rand){const pool=gameWords(4,8);if(!pool.length)return null;if(rand)return pool[Math.random()*pool.length|0];return pool[(dnum(today())*7919)%pool.length]}
+function startVD(rand){const x=vdWord(rand);if(!x)return toast('Read a level first');S.vd=S.vd||{};const done=!rand&&S.vd[today()];
+  G={mode:'vd',x,rand,rows:done?done.rows:[],cur:'',over:!!done,win:done&&done.win,t0:Date.now()};tabsEl.hidden=true;dVD()}
+function vdScore(g,w){const res=Array(w.length).fill('n'),left={};for(let i=0;i<w.length;i++){if(g[i]===w[i])res[i]='g';else left[w[i]]=(left[w[i]]||0)+1}for(let i=0;i<w.length;i++)if(res[i]!=='g'&&left[g[i]]){res[i]='y';left[g[i]]--}return res}
+function dVD(){const w=G.x.w,L=w.length,ks={};G.rows.forEach(g=>vdScore(g,w).forEach((s,i)=>{const c=g[i],o=ks[c];if(s==='g'||(s==='y'&&o!=='g')||!o)ks[c]=s}));
+  const cs=Math.min(52,Math.floor((Math.min(innerWidth,560)-40)/L)-6);
+  const row=(g,sc)=>`<div class="vdr">${Array.from({length:L},(_,i)=>`<span class="vdc ${sc?sc[i]:g&&g[i]?'f':''}" style="width:${cs}px;height:${cs}px;font-size:${cs*.5}px">${g&&g[i]?g[i]:''}</span>`).join('')}</div>`;
+  let rows='';for(let r=0;r<6;r++)rows+=r<G.rows.length?row(G.rows[r],vdScore(G.rows[r],w)):r===G.rows.length&&!G.over?row(G.cur):row('');
+  const kb=['qwertyuiop','asdfghjkl','zxcvbnm'].map((line,li)=>`<div class="kbr">${li===2?'<button class="kb wide" data-a="vdk" data-k="enter">Enter</button>':''}${[...line].map(ch=>`<button class="kb ${ks[ch]||''}" data-a="vdk" data-k="${ch}">${ch}</button>`).join('')}${li===2?'<button class="kb wide" data-a="vdk" data-k="del">⌫</button>':''}</div>`).join('');
+  app.innerHTML=`<div class="game"><div class="gtop"><button class="x" data-a="lquit" aria-label="Quit">✕</button><h2 class="la" style="margin:0;flex:1;font-size:20px">Verbum diēī${G.rand?' · extra':''}</h2></div><div class="board" style="padding-bottom:12px">
+  <p class="ask" style="margin:0 0 8px">A ${L}-letter Latin word you know. Green = right spot, gold = in the word, elsewhere. Long marks don’t count.</p><div class="vdg">${rows}</div>
+  ${G.over?`<div class="fb on ${G.win?'good':'oops'}"><b>${G.win?['Optimē!','Euge!','Bene!'][Math.min(2,Math.floor(G.rows.length/3))]:'Next time!'}</b> The word was <b class="la">${esc(G.x.o.la.replace('?',''))}</b> = ${esc(G.x.o.en)}.<button class="next" data-a="vdx">Play an extra word</button><button class="ghost" data-a="tab" data-id="ludi">Back to Lūdī</button></div>`:`<div class="kbd">${kb}</div>`}</div></div>`}
+function vdKey(k){if(G.over)return;const L=G.x.w.length;
+  if(k==='del')G.cur=G.cur.slice(0,-1);else if(k==='enter'){if(G.cur.length<L)return toast(`The word has ${L} letters`);G.rows.push(G.cur);const win=G.cur===G.x.w;G.cur='';
+    if(win||G.rows.length===6){G.over=true;G.win=win;rec(G.x.o,win,'el',win?'':G.rows[G.rows.length-1]);const xp=win?10+(6-G.rows.length)*3:3;addXP(xp);if(!G.rand){S.vd=S.vd||{};S.vd[today()]={win,rows:G.rows}}S.log.push({d:today(),m:'vd',l:'ludi',sc:win?1:0,n:1});save();tone(win)}}
+  else if(G.cur.length<L)G.cur+=k;dVD()}
+
+/* ---- Numerī Rōmānī ---- */
+const RV=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+const toR=n=>{let s='';for(const [v,r] of RV)while(n>=v){s+=r;n-=v}return s};
+const ROWS=[['ones',['I','II','III','IV','V','VI','VII','VIII','IX']],['tens',['X','XX','XXX','XL','L','LX','LXX','LXXX','XC']],['hundreds',['C','CC','CCC','CD','D','DC','DCC','DCCC','CM']],['thousands',['M','MM','MMM']]];
+function parts(n){const out=[];[[1000,'thousands'],[100,'hundreds'],[10,'tens'],[1,'ones']].forEach(([u,nm],i)=>{const d=Math.floor(n/u)%10;if(d)out.push([d*u,ROWS[3-i][1][d-1]])});return out}
+const breakdown=n=>{const p=parts(n);return (p.length>1?p.map(([v,r])=>`<b class="la">${r}</b> (${v})`).join(' + '):n)+` = <b class="la">${toR(n)}</b>`};
+function rnHome(){tabsEl.hidden=false;setTabs('ludi');const b=S.rn||{};
+  app.innerHTML=`<div class="top"><div class="wrap"><button class="back" data-a="tab" data-id="ludi">← Lūdī</button><h1 class="la">Numerī Rōmānī</h1><p style="margin:4px 0 0;opacity:.9">Roman numbers</p></div></div><div class="wrap">
+  <button class="card cont lift" style="grid-template-columns:1fr" data-a="rnlearn"><span><span class="cap" style="margin:0">Start here</span><h2 class="la">Disce</h2><p>Learn how the system works, in six short steps.</p></span></button>
+  <button class="card cont" style="grid-template-columns:1fr" data-a="rnhelp"><span><h2 class="la">Auxilium</h2><p>The help page: every building block on one screen, so you can work numbers out yourself.</p></span></button>
+  <h3 class="sec">Lūde · play</h3>
+  ${RNL.map((l,i)=>`<button class="lvl" data-a="rnplay" data-i="${i}"><span class="n">${toR(i+1)}</span><span><b>${l.t}</b><small>${l.s}${b[i]!=null?` · best ${b[i]}/10`:''}</small></span><span>›</span></button>`).join('')}</div>`;window.scrollTo(0,0)}
+const RNL=[{t:'Up to 10',s:'I to X',max:10},{t:'Up to 50',s:'adds L and the take-away pairs',max:50},{t:'Up to 400',s:'adds C and D',max:400},{t:'Up to 3999',s:'years and big numbers',max:3999}];
+function helpHTML(){return `<h2 style="margin:0 0 8px">Roman numbers: help</h2>
+  <div class="rsym">${[['I',1],['V',5],['X',10],['L',50],['C',100],['D',500],['M',1000]].map(([r,v])=>`<span><b class="la">${r}</b>${v}</span>`).join('')}</div>
+  <p><b>Add</b> when a letter is the same size or smaller than the one before it: VI = 5 + 1 = 6.</p>
+  <p><b>Take away</b> only in these six pairs, small before big:</p><div class="rsym">${[['IV',4],['IX',9],['XL',40],['XC',90],['CD',400],['CM',900]].map(([r,v])=>`<span><b class="la">${r}</b>${v}</span>`).join('')}</div>
+  <p><b>Build a number:</b> split it into thousands, hundreds, tens and ones. Look each part up below, then join them.</p>
+  <div class="rtab">${ROWS.map(([nm,a])=>`<div><small>${nm}</small>${a.map((r,i)=>`<span><b class="la">${r}</b>${(i+1)*({ones:1,tens:10,hundreds:100,thousands:1000})[nm]}</span>`).join('')}</div>`).join('')}</div>
+  <p class="cap">Example: 2026 = 2000 + 20 + 6 = MM + XX + VI = <b>MMXXVI</b></p>`}
+function rnHelp(){const m=document.createElement('div');m.style.cssText='position:fixed;inset:0;background:rgba(10,8,5,.55);display:flex;align-items:flex-end;justify-content:center;z-index:11';m.dataset.a='closesheet';
+  m.innerHTML=`<div class="rhelp" style="background:var(--bg);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px 24px">${helpHTML()}<button class="big blue" data-a="closeb">Close</button></div>`;document.body.appendChild(m)}
+const LEARN=[
+ ()=>`<h2>Seven letters</h2><p class="lead">Romans wrote numbers with seven letters:</p><div class="rsym big">${[['I',1],['V',5],['X',10],['L',50],['C',100],['D',500],['M',1000]].map(([r,v])=>`<span><b class="la">${r}</b>${v}</span>`).join('')}</div><p class="cap">A memory trick: <b>C</b> for <i>centum</i> (100, think century) and <b>M</b> for <i>mīlle</i> (1000, think millennium).</p>`,
+ ()=>`<h2>Add them up</h2><p class="lead">Big letters first, then smaller ones. Just add.</p><div class="rex"><div><b class="la">VI</b> = 5 + 1 = 6</div><div><b class="la">XV</b> = 10 + 5 = 15</div><div><b class="la">LXX</b> = 50 + 10 + 10 = 70</div><div><b class="la">MDC</b> = 1000 + 500 + 100 = 1600</div></div>`,
+ ()=>`<h2>Small before big? Take away</h2><p class="lead">If a smaller letter comes <i>before</i> a bigger one, subtract it. It only happens in six pairs:</p><div class="rsym big">${[['IV',4],['IX',9],['XL',40],['XC',90],['CD',400],['CM',900]].map(([r,v])=>`<span><b class="la">${r}</b>${v}</span>`).join('')}</div><p class="cap">IV is “one before five”: 5 − 1 = 4.</p>`,
+ ()=>`<h2>Never four in a row</h2><p class="lead">You can repeat I, X, C or M up to three times. For the fourth, use a take-away pair.</p><div class="rex"><div><b class="la">III</b> = 3, but 4 is <b class="la">IV</b> (not IIII)</div><div><b class="la">XXX</b> = 30, but 40 is <b class="la">XL</b></div><div><b class="la">CCC</b> = 300, but 400 is <b class="la">CD</b></div></div>`,
+ ()=>`<h2>Build any number</h2><p class="lead">Split the number into thousands, hundreds, tens and ones. Write each part, then join them.</p><input class="inp" id="rnb" type="number" min="1" max="3999" value="2026" inputmode="numeric" style="font-size:20px"><div class="rex" id="rnbo">${breakdown(2026)}</div><p class="cap">Try your birth year, or today’s date.</p>`,
+ ()=>`<h2>Read one backwards</h2><p class="lead">Go left to right. Group any take-away pair, then add.</p><div class="rex"><div><b class="la">XIV</b> = X + IV = 10 + 4 = 14</div><div><b class="la">XCIX</b> = XC + IX = 90 + 9 = 99</div><div><b class="la">MCMXCIX</b> = M + CM + XC + IX = 1999</div></div><p class="lead">That’s the whole system! The help page has it all on one screen whenever you need it.</p>`];
+function rnLearn(i){tabsEl.hidden=true;G={mode:'rnl',i};app.innerHTML=`<div class="game"><div class="gtop"><button class="x" data-a="rnhome" aria-label="Back">✕</button><div class="dots" style="flex:1">${LEARN.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><span style="width:44px"></span></div><div class="board rl">${LEARN[i]()}${i<LEARN.length-1?`<button class="next" data-a="rnln">Next</button>`:`<button class="next" data-a="rnplay" data-i="0">Play: up to 10</button>`}</div></div>`;
+  const b=document.getElementById('rnb');if(b)b.addEventListener('input',()=>{const n=+b.value;document.getElementById('rnbo').innerHTML=n>=1&&n<=3999?breakdown(n):'Pick a number from 1 to 3999'})}
+function rnStart(i){const L=RNL[i],q=[];while(q.length<10){const n=1+Math.floor(Math.random()*L.max);if(!q.some(x=>x.n===n))q.push({n,dir:Math.random()<.5?'r2n':'n2r'})}
+  G={mode:'rn',lvl:i,q,i:0,n:10,score:0,combo:0,xp:0,miss:[],ans:'',t0:Date.now()};tabsEl.hidden=true;dRN()}
+function dRN(){const q=G.q[G.i];G.lock=false;const keys=q.dir==='r2n'?['1','2','3','4','5','6','7','8','9','del','0','ok']:['I','V','X','L','C','D','M','del','ok'];
+  app.innerHTML=frame(`<p class="ask">${q.dir==='r2n'?'What number is this?':'Write this in Roman numbers'}</p><div class="pw la" style="text-align:center;font-size:44px;letter-spacing:.06em">${q.dir==='r2n'?toR(q.n):q.n}</div>
+  <div class="rnans la" id="rna">${esc(G.ans)||'&nbsp;'}</div><div class="fb" id="fb"></div><div class="rnk ${q.dir}">${keys.map(k=>`<button class="kb ${k==='ok'?'go':''}" data-a="rnk" data-k="${k}">${k==='del'?'⌫':k==='ok'?'Check':k}</button>`).join('')}</div><button class="ghost" data-a="rnhelp">Help page</button>`,G.combo>1?`×${G.combo}`:'')}
+function rnKey(k){if(G.lock){if(k==='ok')rnNext();return}const q=G.q[G.i];if(k==='del')G.ans=G.ans.slice(0,-1);else if(k==='ok'){if(!G.ans)return;return rnCheck()}else if(G.ans.length<15)G.ans+=k;document.getElementById('rna').innerHTML=esc(G.ans)||'&nbsp;'}
+function rnCheck(){G.lock=true;const q=G.q[G.i],ok=q.dir==='r2n'?+G.ans===q.n:G.ans===toR(q.n);tone(ok);const fb=document.getElementById('fb');
+  if(ok){G.score++;G.combo++;G.xp+=5+Math.min(G.combo,5);fb.className='fb on good';fb.innerHTML=`<b>Rēctē!</b> ${breakdown(q.n)}`}
+  else{G.combo=0;G.miss.push({la:toR(q.n),en:String(q.n)});fb.className='fb on oops';fb.innerHTML=`${q.dir==='n2r'?`You wrote <b class="la">${esc(G.ans)}</b>. `:`You wrote ${esc(G.ans)}. `}${breakdown(q.n)}`}
+  fb.innerHTML+='<button class="next" data-a="rnnext">Next</button>';G.ans=''}
+function rnNext(){G.i++;if(G.i>=G.n){S.rn=S.rn||{};S.rn[G.lvl]=Math.max(S.rn[G.lvl]??0,G.score);addXP(G.xp);S.log.push({d:today(),m:'rn',l:'ludi',sc:G.score,n:10});save();
+  app.innerHTML=`<div class="board end"><div class="burst">${burst()}</div><h2 class="la">${G.score===10?'Optimē!':G.score>=7?'Bene!':'Bonum initium!'}</h2><p style="font-size:20px;font-weight:800">${G.score} / 10 correct</p><p class="ask">+${G.xp} XP</p>${G.miss.length?`<div class="missed"><b>Worth another look</b>${G.miss.map(m=>`<div><b class="la">${m.la}</b> = ${m.en}</div>`).join('')}</div>`:''}<button class="next" data-a="rnplay" data-i="${G.lvl}">Iterum!</button>${G.lvl<3&&G.score>=8?`<button class="ghost" data-a="rnplay" data-i="${G.lvl+1}">Try the next level</button>`:''}<button class="ghost" data-a="rnhome">Back</button></div>`;return}dRN()}
 
 /* ================= TUTOR ================= */
 const known=()=>{const read=LEVELS.filter(l=>lvs(l.id).read||lvs(l.id).pass);return (read.length?read:[LEVELS[0]]).flatMap(l=>l.items).map(o=>o.la)};
@@ -681,6 +810,7 @@ function report(){const pct=(c,n)=>n?Math.round(c/n*100)+'%':'–',o=[],p=S.prof
   const tfw=LEVELS.flatMap(l=>l.tfs).concat(ENDS).filter(x=>S.w[x.k]&&S.w[x.k].w);if(tfw.length){o.push('','SENTENCES MISSED');tfw.forEach(x=>o.push(`- ${x.la}${x.v!=null?` (it’s ${x.v?'true':'false'})`:x.o?` (answer: ${x.o[x.a]})`:''}`))}
   const taps=Object.entries(S.taps||{}).sort((a,b)=>b[1]-a[1]).slice(0,12);if(taps.length)o.push('','WORDS LOOKED UP IN STORIES',taps.map(([w,n])=>`${w} ×${n}`).join(', '));
   const sd=STORIES.filter(s=>(S.st||{})[s.id]);if(sd.length)o.push('','STORIES READ',sd.map(s=>`${s.t} (questions ${S.st[s.id].best}/3)`).join(', '));
+  const vdays=Object.values(S.vd||{});if(S.cw||vdays.length||S.rn)o.push('','LŪDĪ',`Crosswords solved: ${S.cw||0} · Verbum diēī: ${vdays.filter(v=>v.win).length}/${vdays.length} won · Roman numerals best: ${RNL.map((l,i)=>(S.rn||{})[i]!=null?`${l.t} ${(S.rn||{})[i]}/10`:'').filter(Boolean).join(', ')||'not played'}`);
   o.push('','Please look at my strengths and weak spots and suggest what to practise next.');return o.join('\n')}
 async function copyText(t,label){try{await navigator.clipboard.writeText(t);toast(label||'Copied. Now paste it to your AI.')}catch(e){sheet('Copy this',t)}}
 function sheet(title,text){const m=document.createElement('div');m.style.cssText='position:fixed;inset:0;background:rgba(10,8,5,.55);display:flex;align-items:flex-end;justify-content:center;z-index:9';m.dataset.a='closesheet';
@@ -711,13 +841,16 @@ const A={
  due(){const d=dueList(),seen=ALL.filter(o=>S.w[o.k]&&S.w[o.k].s);const q=shuf(d).slice(0,10);const rest=pick(seen.filter(o=>!q.includes(o)),10-q.length);start('quiz',null,{pool:seen,q:q.concat(rest).map(o=>({t:'auto',o}))})},
  mix(b){const seen=ALL.filter(o=>S.w[o.k]&&S.w[o.k].s);const m=b.dataset.m;if(m==='tf'){const src=LEVELS.filter(x=>lvs(x.id).read).flatMap(x=>x.tfs);if(!src.length)return toast('Read a level first');return start('tf',null,{q:pick(src,Math.min(10,src.length)).map(o=>({t:'tf',o}))})}if(seen.length<4)return toast('Play a few more words first');start(m,null,{pool:seen})},
  level(b){level(b.dataset.id)},review,
- story(b){readStory(b.dataset.id)},slocked(){toast('Pass that level’s checkpoint to open this story')},slist:storyList,tw(b){wordTap(b.dataset.w)},sq(){storyQs()},sqans(b){ansSQ(+b.dataset.j)},
+ story(b){readStory(b.dataset.id)},
+ vd(){startVD(false)},vdx(){startVD(true)},vdk(b){vdKey(b.dataset.k)},cw:startCW,cwsel(b){G.sel=+b.dataset.j;G.h=0;dCW()},cwcell(b){const k=b.dataset.k,c=G.cw;const js=c.placed.map((p,j)=>j).filter(j=>{const p=c.placed[j];for(let i=0;i<p.w.length;i++)if((p.r+(p.d==='d'?i:0))+','+(p.c+(p.d==='a'?i:0))===k)return true;return false});const un=js.filter(j=>!G.solved.has(j));G.sel=un.includes(G.sel)&&un.length>1?un.find(j=>j!==G.sel):(un[0]??js[0]);G.h=0;dCW()},
+ cwgo(){cwCheck(false)},cwshow(){cwCheck(true)},cwhint(){const p=G.cw.placed[G.sel];G.h=Math.min((G.h||0)+1,p.w.length);document.getElementById('cwh').textContent=[...p.w].map((c,i)=>i<G.h?c:'_').join(' ')},
+ lquit(){shell('ludi')},rn:rnHome,rnhome:rnHome,rnhelp:rnHelp,rnlearn(){rnLearn(0)},rnln(){rnLearn(G.i+1)},rnplay(b){rnStart(+b.dataset.i)},rnk(b){rnKey(b.dataset.k)},rnnext:rnNext,slocked(){toast('Pass that level’s checkpoint to open this story')},slist:storyList,tw(b){wordTap(b.dataset.w)},sq(){storyQs()},sqans(b){ansSQ(+b.dataset.j)},
  sreread(){const s=G.s,i=G.i,sc=G.score;readStory(s.id);G.resume={i,sc}},squit(){storyList()},pro(b){startPro(b.dataset.id)},read(b){readStep(b.dataset.id)},
  readdone(b){const st=lvs(b.dataset.id);if(!st.read){st.read=1;addXP(10)}save();level(b.dataset.id);toast('Now play the games')},
  needread(){toast('Read the lines in your book first (step 2)')},
  check(b){start('check',b.dataset.id)},play(b){start(b.dataset.m,b.dataset.id==='c1rev'?null:b.dataset.id,b.dataset.id==='c1rev'?{q:buildRound(b.dataset.m)}:{});if(b.dataset.id==='c1rev')G.id='c1rev'},
  back(b){b.dataset.id==='c1rev'?review():level(b.dataset.id)},
- quit(){if(!G)return shell(TAB);if(G.kind==='story')return storyList();if(G.mode==='pro')return level(G.id);if(G.id==='c1rev')return review();if(G.id&&LV(G.id))return level(G.id);shell('practice')},
+ quit(){if(!G)return shell(TAB);if(G.mode==='rn')return rnHome();if(G.kind==='story')return storyList();if(G.mode==='pro')return level(G.id);if(G.id==='c1rev')return review();if(G.id&&LV(G.id))return level(G.id);shell('practice')},
  again(){const id=G.id,m=G.mode==='round'?G.kind:G.mode;if(id==='c1rev'){start(m,null,{q:buildRound(m)});G.id='c1rev';return}if(!id){if(m==='quiz'||m==='flash'||m==='match')return A.mix({dataset:{m}});return shell('practice')}start(m,id)},
  ans(b){ansMC(+b.dataset.j)},pans(b){ansPic(+b.dataset.j)},next:nextQ,hint,check_(){},giveup(){checkType(true)},tf(b){ansTF(+b.dataset.v)},eans(b){ansEnd(+b.dataset.j)},
  flip(){document.getElementById('card').classList.toggle('flip');document.getElementById('fbtn').style.visibility='visible'},fc(b){ansFlash(b.dataset.ok==='1')},fcdir(){S.set.fcEn=!S.set.fcEn;save();dFlash()},
@@ -736,7 +869,7 @@ const A={
 };
 A.check=function(b){if(G&&G.it&&document.getElementById('sp'))return checkType(false);start('check',b.dataset.id)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.disabled)return;const f=A[b.dataset.a];if(f)f(b,e)});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='sp'){e.preventDefault();G.lock?nextQ():checkType(false)}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='sp'){e.preventDefault();G.lock?nextQ():checkType(false)}if(e.key==='Enter'&&e.target.id==='cwi'){e.preventDefault();cwCheck(false)}if(G&&G.mode==='vd'&&!e.target.closest('input')){if(/^[a-z]$/i.test(e.key))vdKey(e.key.toLowerCase());else if(e.key==='Enter')vdKey('enter');else if(e.key==='Backspace')vdKey('del')}});
 
 /* boot */
 if(!S.prof)welcome();else if(!S.tut)tutorial(0);else shell('today');

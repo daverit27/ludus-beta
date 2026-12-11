@@ -1,4 +1,4 @@
-const C='ludus-v2-3';
+const C='ludus-v2-4';
 const SHELL=['./','index.html','manifest.json','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png',
  'img/forum.jpg','img/map.jpg','img/insula.jpg','img/magnus.jpg','img/parvus.jpg','img/oppidum.jpg','img/multi.jpg','img/pauci.jpg','img/oceanus.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)));self.skipWaiting()});
