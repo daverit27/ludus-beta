@@ -202,6 +202,8 @@ textarea{width:100%;min-height:180px;font:13px/1.45 ui-monospace,Menlo,monospace
 .rtab span{display:grid;place-items:center;min-width:44px;padding:3px 5px;background:var(--card);border:1px solid var(--line);border-radius:8px;font-size:11px;color:var(--mute)}.rtab b{font-size:15px;color:var(--ink)}
 .rex{display:grid;gap:8px;margin:10px 0;font-size:19px}.rex div{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
 .rl h2{font:800 24px Cinzel,serif;margin:6px 0}
+.ubmap{position:relative;border-radius:12px;overflow:hidden;line-height:0;touch-action:manipulation;cursor:crosshair;box-shadow:0 4px 14px rgba(40,25,5,.2)}.ubmap img{width:100%;display:block;user-select:none;-webkit-user-select:none}
+.ubx{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 3px #fff;z-index:3}.ubx.ok{background:var(--ok)}
 .tw{cursor:pointer;border-bottom:1.5px dotted color-mix(in srgb,currentColor 30%,transparent)}.tw:active{background:color-mix(in srgb,var(--och) 35%,transparent)}
 .tourt p,.boardc p,.letter p{margin:0 0 8px;font-size:20px;line-height:1.5}
 .letter{background:#f6ecd6;color:#2b2214;border-radius:6px;padding:18px 18px 10px;box-shadow:0 6px 18px rgba(40,25,5,.2);transform:rotate(-.6deg);margin:6px 2px 14px}
@@ -670,7 +672,8 @@ function ludi(){const vd=(S.vd||{})[today()];
   <button class="card cont lift" style="grid-template-columns:1fr auto" data-a="vd"><span><span class="cap" style="margin:0">Once a day</span><h2 class="la">Verbum diēī</h2><p>Guess today’s hidden Latin word in six tries.</p></span><span class="badge ${vd?'ok':''}">${vd?(vd.win?'✓':'✗'):'new'}</span></button>
   <button class="card cont" style="grid-template-columns:1fr auto" data-a="cw"><span><h2 class="la">Cruciverbum</h2><p>A crossword of your words. English clues, Latin answers.</p></span><span class="badge ok">${(S.cw||0)} solved</span></button>
   <button class="card cont" style="grid-template-columns:1fr" data-a="rn"><span><h2 class="la">Numerī Rōmānī</h2><p>Learn how Roman numbers work, then play. There’s a help page whenever you’re stuck.</p></span></button>
-  <div class="card" style="opacity:.75"><h2>More coming</h2><p>Twisted word search, mosaic letter tiles, and a map game.</p></div></div>`}
+  <button class="card cont" style="grid-template-columns:1fr auto" data-a="ub"><span><h2 class="la">Ubi est?</h2><p>Find places on the map against the clock.</p></span><span class="badge ok">${Object.keys(S.ub||{}).length?Math.max(...Object.values(S.ub))+' pts':'new'}</span></button>
+  <div class="card" style="opacity:.75"><h2>More coming</h2><p>Twisted word search and mosaic letter tiles.</p></div></div>`}
 
 /* ---- Cruciverbum ---- */
 function genCross(list){let best=null;
@@ -772,6 +775,35 @@ function rnCheck(){G.lock=true;const q=G.q[G.i],ok=q.dir==='r2n'?+G.ans===q.n:G.
 function rnNext(){G.i++;if(G.i>=G.n){S.rn=S.rn||{};S.rn[G.lvl]=Math.max(S.rn[G.lvl]??0,G.score);addXP(G.xp);S.log.push({d:today(),m:'rn',l:'ludi',sc:G.score,n:10});save();
   app.innerHTML=`<div class="board end"><div class="burst">${burst()}</div><h2 class="la">${G.score===10?'Optimē!':G.score>=7?'Bene!':'Bonum initium!'}</h2><p style="font-size:20px;font-weight:800">${G.score} / 10 correct</p><p class="ask">+${G.xp} XP</p>${G.miss.length?`<div class="missed"><b>Worth another look</b>${G.miss.map(m=>`<div><b class="la">${m.la}</b> = ${m.en}</div>`).join('')}</div>`:''}<button class="next" data-a="rnplay" data-i="${G.lvl}">Iterum!</button>${G.lvl<3&&G.score>=8?`<button class="ghost" data-a="rnplay" data-i="${G.lvl+1}">Try the next level</button>`:''}<button class="ghost" data-a="rnhome">Back</button></div>`;return}dRN()}
 
+/* ---- Ubi est? (map game) ---- */
+const PEN={'Britannia':'Britain','Gallia':'Gaul (France)','Germānia':'Germany','Hispānia':'Spain','Italia':'Italy','Graecia':'Greece','Aegyptus':'Egypt','Syria':'Syria','Arabia':'Arabia','Rōma':'Rome','Sicilia':'Sicily','Sardinia':'Sardinia','Corsica':'Corsica','Crēta':'Crete','Melita':'Malta','Rhodus':'Rhodes','Sparta':'Sparta','Delphī':'Delphi','Brundisium':'Brindisi','Nīlus':'the Nile','Rhēnus':'the Rhine','Dānuvius':'the Danube'};
+const UBS=[{t:'Terrae',s:'The lands',lv:'c1l1',p:['Britannia','Gallia','Germānia','Hispānia','Italia','Graecia','Aegyptus','Syria','Arabia']},
+ {t:'Īnsulae et fluviī',s:'Islands and rivers',lv:'c1l2',p:['Sicilia','Sardinia','Corsica','Crēta','Melita','Rhodus','Britannia','Nīlus','Rhēnus','Dānuvius']},
+ {t:'Omnia',s:'Everything, towns too',lv:'c1l3',p:['Rōma','Sparta','Brundisium','Delphī','Britannia','Gallia','Germānia','Hispānia','Italia','Graecia','Aegyptus','Syria','Arabia','Sicilia','Sardinia','Corsica','Crēta','Melita','Rhodus','Nīlus','Rhēnus','Dānuvius']}];
+const LANDS=['Britannia','Gallia','Germānia','Hispānia','Italia','Graecia','Aegyptus','Syria','Arabia'];
+const ubOpen=i=>lvs(UBS[i].lv).read||passed(UBS[i].lv);
+function ubDist(name,x,y){const Y=v=>v*0.5629;if(RIV[name]){let m=1e9;const p=RIV[name];for(let i=0;i<p.length-1;i++){const [ax,ay]=[p[i][0],Y(p[i][1])],[bx,by]=[p[i+1][0],Y(p[i+1][1])],dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)));m=Math.min(m,Math.hypot(x-ax-t*dx,y-ay-t*dy))}return m}
+  const [a,b]=PL[name];return Math.hypot(x-a,y-Y(b))}
+const ubTol=n=>LANDS.includes(n)?9:RIV[n]?4.5:4.5;
+function ubHome(){tabsEl.hidden=false;setTabs('ludi');const b=S.ub||{};
+  app.innerHTML=`<div class="top"><div class="wrap"><button class="back" data-a="tab" data-id="ludi">← Lūdī</button><h1 class="la">Ubi est?</h1><p style="margin:4px 0 0;opacity:.9">Where is it? Tap the place on the map.</p></div></div><div class="wrap">
+  <div class="card lift">${MAP([])}<p style="margin:0">A Latin place name appears. Tap where it is, as fast as you can. Quick right answers score more.</p></div>
+  ${UBS.map((u,i)=>{const op=ubOpen(i);return `<button class="lvl ${op?'':'lock'}" data-a="${op?'ubplay':'ublock'}" data-i="${i}"><span class="n">${toR(i+1)}</span><span><b class="la">${u.t}</b><small>${u.s}${b[i]!=null?` · best ${b[i]} points`:''}${op?'':` · opens with Level ${i+1}`}</small></span><span>${op?'›':''}</span></button>`}).join('')}</div>`;window.scrollTo(0,0)}
+function ubStart(i){const u=UBS[i];G={mode:'ub',set:i,q:shuf(u.p).slice(0,10),i:0,n:10,score:0,pts:0,miss:[],t0:Date.now()};tabsEl.hidden=true;dUB()}
+function dUB(){const n=G.q[G.i];G.lock=false;G.qt=Date.now();
+  app.innerHTML=frame(`<p class="ask" style="text-align:center;margin:2px 0">${enOn()?'Where is it? Tap the map.':'Ubi est?'}</p><div class="pw la" style="text-align:center;font-size:34px;margin:0 0 8px">${n}</div>
+  <div class="ubmap" data-a="ubtap"><img src="${IMG.map}" alt="Map of the Roman world" draggable="false">${Object.entries(CONT).map(([c,[a,b]])=>`<span class="ml ctn" style="left:${a}%;top:${b}%">${c}</span>`).join('')}<div id="ubmk"></div></div>
+  <div class="fb" id="fb"></div>`,`${G.pts} pts`)}
+function ubTap(el,e){if(G.lock)return;const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,yw=(e.clientY-r.top)/r.width*100;G.lock=true;
+  const n=G.q[G.i],d=ubDist(n,x,yw),closest=Object.keys(PEN).sort((a,b)=>ubDist(a,x,yw)-ubDist(b,x,yw))[0],ok=d<=ubTol(n)||(closest===n&&d<=8),secs=(Date.now()-G.qt)/1000,mk=document.getElementById('ubmk'),fb=document.getElementById('fb');
+  const at=RIV[n]?RIVL[n]:PL[n],near=Object.keys(PEN).filter(k=>k!==n).sort((a,b)=>ubDist(a,x,yw)-ubDist(b,x,yw))[0];
+  mk.innerHTML=`<i class="ubx ${ok?'ok':''}" style="left:${x}%;top:${(e.clientY-r.top)/r.height*100}%"></i>${RIV[n]?`<svg viewBox="0 0 100 56.29" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><polyline points="${RIV[n].map(([a,b])=>a+','+b*0.5629).join(' ')}" fill="none" stroke="${ok?'#2a8a5e':'#c8442b'}" stroke-width="1.2" stroke-linecap="round"/></svg>`:''}<span class="ml hl" style="left:${at[0]}%;top:${at[1]}%;${ok?'background:var(--ok)':''}">${n}</span>`;
+  if(ok){const p=Math.max(5,Math.round(20-secs*2.5));G.pts+=p;G.score++;fb.className='fb on good';fb.innerHTML=`<b>Rēctē!</b> <span class="la">${n}</span>${PEN[n]!==n?` = ${PEN[n]}`:''}. +${p} points`;tone(true);setTimeout(ubNext,1300)}
+  else{G.miss.push({la:n,en:PEN[n]});fb.className='fb on oops';fb.innerHTML=`That’s nearer <b class="la">${near}</b>. <span class="la">${n}</span>${PEN[n]!==n?` (${PEN[n]})`:''} is marked in red.<button class="next" data-a="ubnext">Next</button>`;tone(false)}
+  document.getElementById('cb').textContent=G.pts+' pts'}
+function ubNext(){G.i++;if(G.i<G.n)return dUB();S.ub=S.ub||{};S.ub[G.set]=Math.max(S.ub[G.set]??0,G.pts);const xp=G.score*3;addXP(xp);S.log.push({d:today(),m:'ub',l:'ludi',sc:G.score,n:10,s:Math.round((Date.now()-G.t0)/1000)});save();
+  app.innerHTML=`<div class="board end"><div class="burst">${burst()}</div><h2 class="la">${G.score===10?'Optimē!':G.score>=7?'Bene!':'Bonum initium!'}</h2><p style="font-size:20px;font-weight:800">${G.score} / 10 found · ${G.pts} points</p><p class="ask">+${xp} XP${(S.ub[G.set]===G.pts&&G.pts>0)?' · new best!':''}</p>${G.miss.length?`<div class="missed"><b>Worth another look</b>${G.miss.map(m=>`<div><b class="la">${m.la}</b> · ${m.en}</div>`).join('')}</div>`:''}<button class="next" data-a="ubplay" data-i="${G.set}">Iterum!</button><button class="ghost" data-a="ubhome">Back</button></div>`}
+
 /* ================= TUTOR ================= */
 const known=()=>{const read=LEVELS.filter(l=>lvs(l.id).read||lvs(l.id).pass);return (read.length?read:[LEVELS[0]]).flatMap(l=>l.items).map(o=>o.la)};
 const curLevel=()=>{const ns=nextStep();return ns.lv?`Chapter I, level ${ns.lv.n} (lines ${ns.lv.lines})`:ns.id==='c1rev'?'the Chapter I review':'finished Chapter I'};
@@ -810,7 +842,7 @@ function report(){const pct=(c,n)=>n?Math.round(c/n*100)+'%':'–',o=[],p=S.prof
   const tfw=LEVELS.flatMap(l=>l.tfs).concat(ENDS).filter(x=>S.w[x.k]&&S.w[x.k].w);if(tfw.length){o.push('','SENTENCES MISSED');tfw.forEach(x=>o.push(`- ${x.la}${x.v!=null?` (it’s ${x.v?'true':'false'})`:x.o?` (answer: ${x.o[x.a]})`:''}`))}
   const taps=Object.entries(S.taps||{}).sort((a,b)=>b[1]-a[1]).slice(0,12);if(taps.length)o.push('','WORDS LOOKED UP IN STORIES',taps.map(([w,n])=>`${w} ×${n}`).join(', '));
   const sd=STORIES.filter(s=>(S.st||{})[s.id]);if(sd.length)o.push('','STORIES READ',sd.map(s=>`${s.t} (questions ${S.st[s.id].best}/3)`).join(', '));
-  const vdays=Object.values(S.vd||{});if(S.cw||vdays.length||S.rn)o.push('','LŪDĪ',`Crosswords solved: ${S.cw||0} · Verbum diēī: ${vdays.filter(v=>v.win).length}/${vdays.length} won · Roman numerals best: ${RNL.map((l,i)=>(S.rn||{})[i]!=null?`${l.t} ${(S.rn||{})[i]}/10`:'').filter(Boolean).join(', ')||'not played'}`);
+  const vdays=Object.values(S.vd||{});if(S.cw||vdays.length||S.rn||S.ub)o.push('','LŪDĪ',`Ubi est best: ${Object.keys(S.ub||{}).length?Math.max(...Object.values(S.ub))+' points':'not played'} · Crosswords solved: ${S.cw||0} · Verbum diēī: ${vdays.filter(v=>v.win).length}/${vdays.length} won · Roman numerals best: ${RNL.map((l,i)=>(S.rn||{})[i]!=null?`${l.t} ${(S.rn||{})[i]}/10`:'').filter(Boolean).join(', ')||'not played'}`);
   o.push('','Please look at my strengths and weak spots and suggest what to practise next.');return o.join('\n')}
 async function copyText(t,label){try{await navigator.clipboard.writeText(t);toast(label||'Copied. Now paste it to your AI.')}catch(e){sheet('Copy this',t)}}
 function sheet(title,text){const m=document.createElement('div');m.style.cssText='position:fixed;inset:0;background:rgba(10,8,5,.55);display:flex;align-items:flex-end;justify-content:center;z-index:9';m.dataset.a='closesheet';
@@ -844,13 +876,13 @@ const A={
  story(b){readStory(b.dataset.id)},
  vd(){startVD(false)},vdx(){startVD(true)},vdk(b){vdKey(b.dataset.k)},cw:startCW,cwsel(b){G.sel=+b.dataset.j;G.h=0;dCW()},cwcell(b){const k=b.dataset.k,c=G.cw;const js=c.placed.map((p,j)=>j).filter(j=>{const p=c.placed[j];for(let i=0;i<p.w.length;i++)if((p.r+(p.d==='d'?i:0))+','+(p.c+(p.d==='a'?i:0))===k)return true;return false});const un=js.filter(j=>!G.solved.has(j));G.sel=un.includes(G.sel)&&un.length>1?un.find(j=>j!==G.sel):(un[0]??js[0]);G.h=0;dCW()},
  cwgo(){cwCheck(false)},cwshow(){cwCheck(true)},cwhint(){const p=G.cw.placed[G.sel];G.h=Math.min((G.h||0)+1,p.w.length);document.getElementById('cwh').textContent=[...p.w].map((c,i)=>i<G.h?c:'_').join(' ')},
- lquit(){shell('ludi')},rn:rnHome,rnhome:rnHome,rnhelp:rnHelp,rnlearn(){rnLearn(0)},rnln(){rnLearn(G.i+1)},rnplay(b){rnStart(+b.dataset.i)},rnk(b){rnKey(b.dataset.k)},rnnext:rnNext,slocked(){toast('Pass that level’s checkpoint to open this story')},slist:storyList,tw(b){wordTap(b.dataset.w)},sq(){storyQs()},sqans(b){ansSQ(+b.dataset.j)},
+ lquit(){shell('ludi')},ub:ubHome,ubhome:ubHome,ubplay(b){ubStart(+b.dataset.i)},ublock(){toast('Read the level in your book to open this one')},ubtap(b,e){ubTap(b,e)},ubnext:ubNext,rn:rnHome,rnhome:rnHome,rnhelp:rnHelp,rnlearn(){rnLearn(0)},rnln(){rnLearn(G.i+1)},rnplay(b){rnStart(+b.dataset.i)},rnk(b){rnKey(b.dataset.k)},rnnext:rnNext,slocked(){toast('Pass that level’s checkpoint to open this story')},slist:storyList,tw(b){wordTap(b.dataset.w)},sq(){storyQs()},sqans(b){ansSQ(+b.dataset.j)},
  sreread(){const s=G.s,i=G.i,sc=G.score;readStory(s.id);G.resume={i,sc}},squit(){storyList()},pro(b){startPro(b.dataset.id)},read(b){readStep(b.dataset.id)},
  readdone(b){const st=lvs(b.dataset.id);if(!st.read){st.read=1;addXP(10)}save();level(b.dataset.id);toast('Now play the games')},
  needread(){toast('Read the lines in your book first (step 2)')},
  check(b){start('check',b.dataset.id)},play(b){start(b.dataset.m,b.dataset.id==='c1rev'?null:b.dataset.id,b.dataset.id==='c1rev'?{q:buildRound(b.dataset.m)}:{});if(b.dataset.id==='c1rev')G.id='c1rev'},
  back(b){b.dataset.id==='c1rev'?review():level(b.dataset.id)},
- quit(){if(!G)return shell(TAB);if(G.mode==='rn')return rnHome();if(G.kind==='story')return storyList();if(G.mode==='pro')return level(G.id);if(G.id==='c1rev')return review();if(G.id&&LV(G.id))return level(G.id);shell('practice')},
+ quit(){if(!G)return shell(TAB);if(G.mode==='rn')return rnHome();if(G.mode==='ub')return ubHome();if(G.kind==='story')return storyList();if(G.mode==='pro')return level(G.id);if(G.id==='c1rev')return review();if(G.id&&LV(G.id))return level(G.id);shell('practice')},
  again(){const id=G.id,m=G.mode==='round'?G.kind:G.mode;if(id==='c1rev'){start(m,null,{q:buildRound(m)});G.id='c1rev';return}if(!id){if(m==='quiz'||m==='flash'||m==='match')return A.mix({dataset:{m}});return shell('practice')}start(m,id)},
  ans(b){ansMC(+b.dataset.j)},pans(b){ansPic(+b.dataset.j)},next:nextQ,hint,check_(){},giveup(){checkType(true)},tf(b){ansTF(+b.dataset.v)},eans(b){ansEnd(+b.dataset.j)},
  flip(){document.getElementById('card').classList.toggle('flip');document.getElementById('fbtn').style.visibility='visible'},fc(b){ansFlash(b.dataset.ok==='1')},fcdir(){S.set.fcEn=!S.set.fcEn;save();dFlash()},
