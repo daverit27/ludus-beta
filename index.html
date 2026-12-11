@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f4fa3">
+<title>Lūdus Latīnus</title>
+<meta name="claude:search" content="Lūdus Latīnus is a free phone companion for learning Latin with the Familia Romana method. Learners set up a profile, follow levels tied to lines of the book, and play flashcards, quizzes, matching and true-or-false rounds, then pass a checkpoint to unlock the next level. Fresco-style pictures and a map of the Roman world teach meaning without English, and a tutor page gives copy-ready instructions for any AI.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, patient, encouraging — a companion beside the book, never a textbook
+   IDEA: a Roman wall fresco; every word is a mosaic tessera that warms to gold as it is learned
+   PICTURE: fresco paintings and the map of the Roman world carry meaning instead of English
+   COLOUR and TYPE: Egyptian blue, plaster cream, terracotta and ochre; Cinzel for Latin, Nunito for the rest
+   LAYOUT: one thumb-friendly column, max 560px, bottom tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#efe8da,#14100c);--card:light-dark(#fffaf0,#221b14);--ink:light-dark(#1d1a16,#f3ecdf);--mute:light-dark(#6b6152,#b5a993);--blue:#1f4fa3;--soft:light-dark(#e3dccb,#2e261d);--ver:#c8442b;--och:#e0a43a;--ok:#2a8a5e;--bad:#c63b26;--line:light-dark(#d8ccb4,#3b3127)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+a{color:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--och);outline-offset:2px}
+.la{font-family:Cinzel,Georgia,serif;letter-spacing:.01em}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 110px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+/* welcome */
+.wel{position:fixed;inset:0;background:#2c3f66 url(img/forum.jpg) center/cover no-repeat;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;color:#fff}
+.wel::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(10,22,58,.55),rgba(10,22,58,0) 32%,rgba(0,0,0,0) 68%,rgba(25,14,4,.6))}
+.wel>*{position:relative}
+.wel h1{font:800 clamp(34px,10vw,52px)/1.05 Cinzel,Georgia,serif;margin:12vh 16px 8px;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.wel p{margin:0 20px;font-size:18px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.cta{display:block;width:min(320px,86vw);background:var(--ver);color:#fff;border-radius:18px;padding:16px;font-weight:800;font-size:20px;min-height:60px;box-shadow:0 5px 0 #8f2c1a;margin-bottom:9vh}
+.cta small{display:block;font-size:13px;font-weight:600;opacity:.9}
+/* top band */
+.top{background:var(--blue);color:#fff;padding:16px 0 26px;background-image:linear-gradient(rgba(31,79,163,.86),rgba(31,79,163,.94)),url(img/map.jpg);background-size:cover;background-position:center 40%}
+.top .wrap{padding-bottom:0}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top h1{font:800 26px/1.1 Cinzel,Georgia,serif;margin:0}
+.chip{background:rgba(255,255,255,.16);color:#fff;border-radius:99px;padding:8px 14px;font-size:14px;font-weight:700;min-height:40px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.stat{background:rgba(255,255,255,.13);border-radius:14px;padding:9px 12px}
+.stat b{display:block;font-size:22px;line-height:1.1}.stat span{font-size:13px;opacity:.85}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--och);border-radius:99px;transition:width .4s}
+.en{display:block;font:600 12px Nunito,sans-serif;opacity:.75;letter-spacing:0;text-transform:none}
+</style>
+<style>
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.lift{margin-top:-14px;box-shadow:0 8px 22px rgba(40,25,5,.14);position:relative}
+.card h2{font:800 20px/1.2 Cinzel,Georgia,serif;margin:0 0 4px}
+.card p{margin:4px 0;color:var(--mute)}
+.cont{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;text-align:left;width:100%}
+.cont img{width:96px;height:96px;border-radius:14px;object-fit:cover}
+.big{display:block;width:100%;background:var(--ver);color:#fff;border-radius:16px;padding:15px;font-weight:800;font-size:18px;min-height:56px;box-shadow:0 4px 0 #8f2c1a;margin-top:12px}
+.big:active{transform:translateY(2px);box-shadow:0 2px 0 #8f2c1a}
+.big.blue{background:var(--blue);box-shadow:0 4px 0 #14336b}
+.ghost{display:block;width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:13px;font-weight:700;min-height:50px;margin-top:10px;text-align:center;text-decoration:none}
+.tiles{display:flex;flex-wrap:wrap;gap:3px}
+.t{width:15px;height:15px;border-radius:3px;border:1.5px solid var(--line)}
+.t.b1{background:#f3cdbd;border-color:#f3cdbd}.t.b2{background:var(--ver);border-color:var(--ver)}.t.b3{background:#efc766;border-color:#efc766}.t.b4{background:var(--och);border-color:var(--och)}.t.b5{background:#b97e10;border-color:#8a5c08}
+.cap{font-size:13px;color:var(--mute);margin:8px 0 0}
+h3.sec{font:800 19px/1.2 Cinzel,Georgia,serif;margin:22px 0 4px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;text-align:left;min-height:88px}
+.mini b{display:block;font-size:16px}.mini span{display:block;color:var(--mute);font-size:13px}
+.wod{display:flex;gap:12px;align-items:center}
+.wod .la{font-size:24px;font-weight:800}
+/* tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1.5px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:5}
+.tabs[hidden]{display:none}
+.tabs button{padding:6px 2px;min-height:54px;border-radius:12px;font-weight:800;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabs button.on{color:var(--blue);background:var(--soft)}
+.tabs svg{width:22px;height:22px}
+</style>
+<style>
+/* path */
+.lvl{display:grid;grid-template-columns:46px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px}
+.lvl .n{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:800 18px Cinzel,serif;background:var(--soft)}
+.lvl.done .n{background:var(--och);color:#3a2604}.lvl.now{border-color:var(--ver);border-width:2.5px}.lvl.now .n{background:var(--ver);color:#fff}
+.lvl.lock{opacity:.55}
+.lvl b{display:block}.lvl small{color:var(--mute)}
+.steps{display:grid;gap:10px;margin-top:14px}
+.step{display:grid;grid-template-columns:44px 1fr;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;text-align:left;width:100%}
+.step .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--soft);font:800 17px Cinzel,serif}
+.step.done .ic{background:var(--och);color:#3a2604}.step.lock{opacity:.5}
+.step b{font-size:17px}.step p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.games button{background:var(--soft);border-radius:12px;padding:10px;text-align:left;min-height:62px}
+.games b{display:block;font-size:15px}.games em{font-style:normal;font-size:12px;color:var(--ok);font-weight:800}
+.back{color:#fff;font-weight:700;min-height:40px;padding:4px 0}
+details{background:var(--card);border-radius:14px;padding:12px 14px;margin-top:14px;border:1.5px solid var(--line)}
+summary{font-weight:700;cursor:pointer;min-height:28px}
+.wl{list-style:none;padding:0;margin:8px 0 0}.wl li{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.wl .la{font-weight:700;min-width:7.5em}
+</style>
+<style>
+/* map */
+.mapw{position:relative;border-radius:14px;overflow:hidden;margin:6px 0 14px;line-height:0;box-shadow:0 4px 14px rgba(40,25,5,.15)}
+.mapw img{width:100%;height:auto;display:block}
+.mapw svg{position:absolute;inset:0;width:100%;height:100%}
+.ml{position:absolute;transform:translate(-50%,-50%);font:800 clamp(9px,2.6vw,13px)/1 Nunito,sans-serif;color:#3b2a10;background:rgba(255,250,235,.85);padding:2px 5px;border-radius:6px;white-space:nowrap;line-height:1.2}
+.ml.hl{background:var(--ver);color:#fff;font-size:clamp(11px,3.2vw,15px);box-shadow:0 0 0 3px rgba(200,68,43,.3);z-index:2}
+.ml.dot::before{content:"";position:absolute;left:50%;top:100%;width:7px;height:7px;margin:2px 0 0 -3.5px;border-radius:50%;background:currentColor}
+.ml.cont{background:none;color:rgba(70,50,20,.55);font:800 clamp(9px,2.4vw,12px) Cinzel,serif;letter-spacing:.15em}
+.pic{width:100%;border-radius:16px;display:block;margin:6px 0 14px;box-shadow:0 4px 14px rgba(40,25,5,.15)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 14px}.pair img{width:100%;border-radius:12px}
+.pair figure{margin:0;text-align:center}.pair figcaption{font:800 16px Cinzel,serif;margin-top:4px}
+</style>
+<style>
+/* game */
+.game{min-height:100vh;display:flex;flex-direction:column}
+.gtop{display:flex;align-items:center;gap:12px;padding:12px 16px;max-width:560px;margin:0 auto;width:100%}
+.x{font-size:22px;width:44px;height:44px;border-radius:12px;color:var(--mute)}
+.prog{flex:1;height:14px;background:var(--soft);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .3s}
+.combo{font-weight:800;color:var(--ver);min-width:3em;text-align:right;white-space:nowrap}
+.board{max-width:560px;margin:0 auto;width:100%;padding:4px 16px 40px;flex:1;display:flex;flex-direction:column}
+.ask{color:var(--mute);font-size:15px;margin:6px 0}
+.pw{font-size:clamp(25px,7.5vw,36px);font-weight:800;line-height:1.18;margin:2px 0 18px;text-wrap:balance}
+.pw b,.ctx b{color:var(--ver)}
+.opts{display:grid;gap:10px}
+.opt{background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:13px 16px;text-align:left;font-size:18px;font-weight:700;min-height:56px}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.fb{margin-top:14px;border-radius:14px;padding:14px 16px;display:none}
+.fb.on{display:block}.fb.good{background:color-mix(in srgb,var(--ok) 15%,var(--card))}.fb.oops{background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.next{display:block;width:100%;margin-top:12px;background:var(--blue);color:#fff;border-radius:14px;padding:14px;font-weight:800;font-size:17px;min-height:52px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.no{background:var(--card);border:2px solid var(--bad);color:var(--bad);border-radius:14px;padding:14px;font-weight:800;min-height:56px}
+.yes{background:var(--ok);color:#fff;border-radius:14px;padding:14px;font-weight:800;min-height:56px}
+.fc{perspective:900px;height:min(48vh,330px);margin:8px 0 16px}
+.ci{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.fc.flip .ci{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center;background:var(--card);border:2px solid var(--line);overflow:hidden}
+.face.b{transform:rotateY(180deg);background:var(--blue);color:#fff;border-color:var(--blue)}
+.face .w{font-size:clamp(28px,9vw,42px);font-weight:800;line-height:1.15}
+.face img{max-height:55%;border-radius:12px;margin-bottom:10px}
+.face small{opacity:.7;margin-top:10px;font-size:14px}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mt .col{display:grid;gap:10px;align-content:start}
+.m{background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:10px;min-height:56px;font-weight:700;font-size:15px;transition:opacity .3s,transform .2s}
+.m.sel{border-color:var(--blue);background:var(--soft)}.m.done{opacity:0;pointer-events:none;transform:scale(.9)}
+.m.shake{animation:sh .35s;border-color:var(--bad)}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.inp{width:100%;font:700 22px Nunito,sans-serif;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.hint{font-family:Cinzel,serif;font-size:22px;letter-spacing:.18em;color:var(--mute);min-height:32px;margin:8px 0}
+.row3{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;margin-top:10px}
+.sm{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px;font-weight:700;min-height:50px}
+.go{background:var(--blue);color:#fff;border-radius:12px;padding:12px;font-weight:800;min-height:50px}
+.end{text-align:center;padding-top:16px}
+.end h2{font:800 32px Cinzel,serif;margin:8px 0 2px}
+.burst{display:flex;justify-content:center;gap:5px;margin:10px 0}
+.burst i{width:18px;height:18px;border-radius:4px;animation:pop .6s backwards}
+@keyframes pop{from{transform:translateY(20px) scale(0);opacity:0}}
+.missed{text-align:left;background:var(--card);border-radius:14px;padding:12px 14px;margin:14px 0;border:1.5px solid var(--line)}
+.missed div{padding:3px 0}
+.lead{font-size:17px;margin:4px 0 12px}
+.tips{background:var(--card);border-radius:14px;padding:12px 14px 12px 32px;border:1.5px solid var(--line);margin:8px 0 14px}
+.tips li{margin:4px 0}
+.pl{display:grid;gap:8px;margin:10px 0 14px}
+.pl div{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:18px}
+.pl b{color:var(--ver)}
+.flow{display:grid;gap:8px;margin:12px 0 16px}
+.flow div{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px}
+.flow i{font:800 16px Cinzel,serif;font-style:normal;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--och);color:#3a2604}
+.choice{display:grid;gap:10px;margin:10px 0}
+.choice button{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px;text-align:left;min-height:56px;font-weight:700}
+.choice button.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--card))}
+.choice small{display:block;color:var(--mute);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips button{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:9px 14px;font-weight:700;min-height:44px}
+.chips button.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--card))}
+.dots{display:flex;gap:6px;justify-content:center;margin:10px 0}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--blue);width:22px;border-radius:4px}
+.skip{color:var(--mute);font-weight:700;min-height:44px;padding:0 6px}
+textarea{width:100%;min-height:180px;font:13px/1.45 ui-monospace,Menlo,monospace;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-weight:700;font-size:14px;z-index:10;max-width:90vw;text-align:center}
+.label{display:block;font-weight:800;margin:14px 0 6px}
+.badge{display:inline-block;background:var(--ver);color:#fff;font-size:12px;font-weight:800;border-radius:99px;padding:2px 10px;vertical-align:middle}
+.badge.ok{background:var(--ok)}
+</style>
+<div id="app"></div>
+<nav class="tabs" id="tabs" hidden></nav>
+<script>
+{
+/* ================= CONTENT: CHAPTER I ================= */
+const IMG={insula:'img/insula.jpg',magnus:'img/magnus.jpg',parvus:'img/parvus.jpg',oppidum:'img/oppidum.jpg',multi:'img/multi.jpg',pauci:'img/pauci.jpg',oceanus:'img/oceanus.jpg',map:'img/map.jpg'};
+const PL={'Britannia':[22,15],'Gallia':[26,30],'Germānia':[42,16],'Hispānia':[15,50],'Italia':[46.5,43],'Rōma':[43.4,47.6],'Sicilia':[44.6,61],'Sardinia':[36.7,55],'Corsica':[37,47.5],
+'Melita':[45.5,65.5],'Graecia':[55.5,54.5],'Sparta':[56.5,63],'Delphī':[56,58],'Crēta':[61,69],'Rhodus':[66.5,65],'Aegyptus':[72,89],'Syria':[80,60],'Arabia':[86,82],
+'Brundisium':[48.8,54],'Tusculum':[44.3,48.5],'Ōceanus':[6,40]};
+const DOTS=['Rōma','Sparta','Delphī','Brundisium','Tusculum','Melita','Rhodus'];
+const CONT={'EURŌPA':[57,21],'ASIA':[88,40],'ĀFRICA':[25,85]};
+const RIV={'Nīlus':[[71.5,80],[71,88],[70.5,96]],'Rhēnus':[[35,36],[33,26],[30.5,16]],'Dānuvius':[[40,30],[50,33],[58,38],[64,41]],'Tiberis':[[44.6,44],[43.4,47.6]]};
+const RIVL={'Nīlus':[75,83],'Rhēnus':[30,27],'Dānuvius':[52,29],'Tiberis':[47.5,45.5]};
+
+const CH={id:'c1',n:'I',t:'Imperium Rōmānum',s:'The Roman Empire',pages:'pages 7–11',banner:IMG.map,levels:[
+{id:'c1l1',n:1,lines:'1–15',t:'Terrae',s:'Lands of the Roman world',img:'map',
+ w:[['est','is'],['sunt','are'],['in','in'],['et','and'],['nōn','not'],['sed','but'],['quoque','also, too'],['-ne?','(makes a yes/no question)'],['ubi?','where?']],
+ pro:{scene:'Chapter I is a tour of the Roman world. First stop: the lands, and where they are.',map:['Rōma','Italia'],
+  g:[{w:'est',ctx:'Rōma in Italiā <b>est</b>.',o:['is','big','not'],map:['Rōma','Italia'],why:'Rome <b>is</b> in Italy.'},
+     {w:'in',ctx:'Aegyptus <b>in</b> Āfricā est.',o:['in','and','but'],map:['Aegyptus'],why:'Egypt is <b>in</b> Africa.'},
+     {w:'nōn',ctx:'Aegyptus in Eurōpā <b>nōn</b> est.',o:['not','also','where'],map:['Aegyptus'],why:'Egypt is <b>not</b> in Europe.'},
+     {w:'sed',ctx:'Syria nōn in Eurōpā, <b>sed</b> in Asiā est.',o:['but','and','is'],map:['Syria'],why:'Syria is not in Europe, <b>but</b> in Asia.'}],
+  notice:{h:'One thing or more than one',rows:[['est','sunt']],ex:'Italia in Eurōpā <b>est</b>.<br>Italia et Graecia in Eurōpā <b>sunt</b>.',tip:'One thing <b>est</b>, two or more <b>sunt</b>.'}},
+ tf:[['Rōma in Italiā est.',1,'Rome is in Italy.',['Rōma']],['Italia in Āfricā est.',0,'Italy is in Africa. No — in Europe.',['Italia']],['Aegyptus in Āfricā est.',1,'Egypt is in Africa.',['Aegyptus']],
+  ['Syria in Eurōpā est.',0,'Syria is in Europe. No — in Asia.',['Syria']],['Hispānia et Gallia in Eurōpā sunt.',1,'Spain and Gaul are in Europe.',['Hispānia','Gallia']],['Germānia in Asiā est.',0,'Germany is in Asia. No — in Europe.',['Germānia']],
+  ['Britannia quoque in Eurōpā est.',1,'Britain is also in Europe.',['Britannia']],['Arabia nōn in Eurōpā, sed in Asiā est.',1,'Arabia is not in Europe, but in Asia.',['Arabia']],['Gallia et Germānia in Āfricā sunt.',0,'Gaul and Germany are in Africa. No!',['Gallia','Germānia']],['Graecia in Eurōpā est.',1,'Greece is in Europe.',['Graecia']]]},
+{id:'c1l2',n:2,lines:'16–31',t:'Fluviī et īnsulae',s:'Rivers and islands',img:'magnus',
+ w:[['fluvius','river','magnus'],['magnus','big, large','magnus'],['parvus','small','parvus'],['īnsula','island','insula']],
+ pro:{scene:'Now the rivers and islands of the Roman world.',img:'insula',
+  g:[{w:'fluvius',ctx:'Nīlus <b>fluvius</b> est. Rhēnus <b>fluvius</b> est.',o:['river','town','island'],map:['Nīlus','Rhēnus'],why:'The Nile and the Rhine are <b>rivers</b>.'},
+     {w:'magnus',ctx:'Nīlus fluvius <b>magnus</b> est.',o:['big','small','many'],img:'magnus',why:'The Nile is a <b>big</b> river.'},
+     {w:'parvus',ctx:'Tiberis fluvius <b>parvus</b> est.',o:['small','big','long'],img:'parvus',why:'The Tiber is a <b>small</b> river.'},
+     {w:'īnsula',ctx:'Sicilia <b>īnsula</b> est.',o:['island','river','country'],img:'insula',why:'Sicily is an <b>island</b>: water all round.'}],
+  notice:{h:'More than one',rows:[['fluvius','fluvi<b>ī</b>'],['īnsula','īnsul<b>ae</b>']],ex:'Nīlus et Rhēnus fluvi<b>ī</b> sunt.<br>Sicilia et Sardinia īnsul<b>ae</b> sunt.',tip:'The ending changes when there’s more than one. Just notice it for now.'}},
+ tf:[['Nīlus fluvius est.',1,'The Nile is a river.',['Nīlus']],['Nīlus in Eurōpā est.',0,'The Nile is in Europe. No — in Africa.',['Nīlus']],['Rhēnus in Germāniā est.',1,'The Rhine is in Germany.',['Rhēnus']],
+  ['Tiberis fluvius magnus est.',0,'The Tiber is a big river. No — small.',['Tiberis']],['Nīlus fluvius magnus est.',1,'The Nile is a big river.',['Nīlus']],['Sicilia īnsula est.',1,'Sicily is an island.',['Sicilia']],
+  ['Italia īnsula est.',0,'Italy is an island. No!',['Italia']],['Melita īnsula magna est.',0,'Malta is a big island. No — small.',['Melita']],['Britannia īnsula magna est.',1,'Britain is a big island.',['Britannia']],
+  ['Corsica et Sardinia īnsulae sunt.',1,'Corsica and Sardinia are islands.',['Corsica','Sardinia']],['Tiberis in Italiā est.',1,'The Tiber is in Italy.',['Tiberis']]]},
+{id:'c1l3',n:3,lines:'32–48',t:'Oppida',s:'Towns, Greek and Roman',img:'oppidum',
+ w:[['oppidum','town','oppidum'],['Graecus','Greek'],['Rōmānus','Roman'],['multī','many','multi'],['paucī','few','pauci']],
+ pro:{scene:'Towns, and which are Greek and which are Roman.',img:'oppidum',
+  g:[{w:'oppidum',ctx:'Sparta <b>oppidum</b> est. Brundisium <b>oppidum</b> est.',o:['town','island','river'],img:'oppidum',why:'Sparta and Brundisium are <b>towns</b>.'},
+     {w:'Graecus',ctx:'Sparta in Graeciā est. Sparta oppidum <b>Graecum</b> est.',o:['Greek','Roman','small'],map:['Sparta','Graecia'],why:'Sparta is in Greece: a <b>Greek</b> town.'},
+     {w:'multī',ctx:'In Graeciā <b>multae</b> īnsulae sunt.',o:['many','few','big'],img:'multi',why:'Greece has <b>many</b> islands.'},
+     {w:'paucī',ctx:'In Arabiā <b>paucī</b> fluviī sunt.',o:['few','many','small'],img:'pauci',why:'Arabia has <b>few</b> rivers.'}],
+  notice:{h:'Endings that match',rows:[['fluvius','Rōmān<b>us</b>'],['īnsula','Rōmān<b>a</b>'],['oppidum','Rōmān<b>um</b>']],ex:'fluvius Rōmān<b>us</b> · īnsula Rōmān<b>a</b> · oppidum Rōmān<b>um</b>',tip:'A describing word takes the same kind of ending as its word.'}},
+ tf:[['Sparta oppidum est.',1,'Sparta is a town.',['Sparta']],['Sparta oppidum Rōmānum est.',0,'Sparta is a Roman town. No — Greek.',['Sparta']],['Brundisium oppidum magnum est.',1,'Brundisium is a big town.',['Brundisium']],
+  ['Tusculum oppidum Graecum est.',0,'Tusculum is a Greek town. No — Roman.',['Tusculum']],['Delphī in Graeciā est.',1,'Delphi is in Greece.',['Delphī']],['In Graeciā multae īnsulae sunt.',1,'Greece has many islands.',['Graecia']],
+  ['In Arabiā multī fluviī sunt.',0,'Arabia has many rivers. No — few.',['Arabia']],['Crēta īnsula Graeca est.',1,'Crete is a Greek island.',['Crēta']],['Sardinia īnsula Rōmāna est.',1,'Sardinia is a Roman island.',['Sardinia']],['Tusculum oppidum parvum est.',1,'Tusculum is a small town.',['Tusculum']]]},
+{id:'c1l4',n:4,lines:'49–61',t:'Imperium',s:'Questions and the Empire',img:'oceanus',
+ w:[['num?','surely not…? (expects “no”)'],['quid?','what?'],['ōceanus','ocean','oceanus'],['imperium','empire'],['prōvincia','province']],
+ pro:{scene:'Questions, the ocean, and the size of the Roman Empire.',map:[],
+  g:[{w:'quid',ctx:'<b>Quid</b> est Crēta? Crēta īnsula est.',o:['what','where','who'],map:['Crēta'],why:'<b>What</b> is Crete? An island.'},
+     {w:'num',ctx:'<b>Num</b> Crēta oppidum est? Crēta oppidum nōn est!',o:['surely not…?','where…?','is it true that…?'],map:['Crēta'],why:'<b>Num</b> asks a question expecting “no”.'},
+     {w:'ōceanus',ctx:'<b>Ōceanus</b> Atlanticus magnus est.',o:['ocean','island','river'],img:'oceanus',why:'The Atlantic <b>Ocean</b> is huge.'},
+     {w:'imperium',ctx:'<b>Imperium</b> Rōmānum magnum est!',o:['empire','island','language'],map:[],why:'The Roman <b>Empire</b>: all the ochre land on the map.'}],
+  notice:{h:'Four question words',rows:[['est-ne…?','yes or no?'],['num…?','surely not?'],['ubi…?','where?'],['quid…?','what?']],ex:'Ubi est Rōma? Rōma in Italiā est.',tip:'The answer usually repeats words from the question.'}},
+ tf:[['Crēta oppidum est.',0,'Crete is a town. No — an island.',['Crēta']],['Ōceanus Atlanticus parvus est.',0,'The Atlantic Ocean is small. No — big.',['Ōceanus']],['Imperium Rōmānum magnum est.',1,'The Roman Empire is big.',[]],
+  ['Hispānia prōvincia Rōmāna est.',1,'Spain is a Roman province.',['Hispānia']],['Germānia prōvincia Rōmāna est.',0,'Germany is a Roman province. No — it’s outside the Empire.',['Germānia']],['Aegyptus in imperiō Rōmānō est.',1,'Egypt is in the Roman Empire.',['Aegyptus']],
+  ['Gallia et Britannia prōvinciae Rōmānae sunt.',1,'Gaul and Britain are Roman provinces.',['Gallia','Britannia']],['Sparta īnsula est.',0,'Sparta is an island. No — a town.',['Sparta']],['Syria prōvincia Rōmāna est.',1,'Syria is a Roman province.',['Syria']]]},
+{id:'c1l5',n:5,lines:'62–83',t:'Litterae et numerī',s:'Letters, numbers and words',img:null,
+ w:[['littera','letter (of the alphabet)'],['numerus','number'],['vocābulum','word'],['syllaba','syllable'],['capitulum','chapter'],['ūnus','one'],['duo','two'],['trēs','three'],['sex','six'],['mīlle','a thousand'],['prīmus','first'],['secundus','second'],['tertius','third']],
+ pro:{scene:'The chapter ends by talking about the book itself: letters, numbers and words.',big:'I · II · III',
+  g:[{w:'numerus',ctx:'I, II, III <b>numerī</b> sunt.',o:['numbers','letters','words'],big:'I · II · III',why:'I, II and III are <b>numbers</b>.'},
+     {w:'littera',ctx:'A, B, C <b>litterae</b> sunt.',o:['letters','numbers','islands'],big:'A · B · C',why:'A, B and C are <b>letters</b>.'},
+     {w:'trēs',ctx:'A, B, C <b>trēs</b> litterae sunt.',o:['three','two','six'],big:'A · B · C',why:'A, B, C: <b>three</b> letters.'},
+     {w:'prīmus',ctx:'A littera <b>prīma</b> est. B littera secunda est.',o:['first','last','big'],big:'A → B → C',why:'A is the <b>first</b> letter.'}],
+  notice:{h:'Roman numbers',rows:[['I','ūnus · 1'],['II','duo · 2'],['III','trēs · 3'],['VI','sex · 6'],['M','mīlle · 1000']],ex:'',tip:'You’ll see these numbers in the margins of your book.'}},
+ tf:[['III numerus Rōmānus est.',1,'III is a Roman number.',[]],['C littera Graeca est.',0,'C is a Greek letter. No — Latin.',[]],['Γ littera Graeca est.',1,'Γ is a Greek letter.',[]],['B littera prīma est.',0,'B is the first letter. No — the second.',[]],
+  ['A, B, C trēs litterae sunt.',1,'A, B, C are three letters.',[]],['In vocābulō “ubi” trēs litterae sunt.',1,'There are three letters in “ubi”.',[]],['In vocābulō “īnsula” trēs syllabae sunt.',1,'“Īnsula” has three syllables.',[]],
+  ['I et II magnī numerī sunt.',0,'I and II are big numbers. No — small.',[]],['Mīlle magnus numerus est.',1,'A thousand is a big number.',[]]]}
+],
+review:{id:'c1rev',t:'Recēnsiō',s:'Chapter review',lines:'84–106 and the Pēnsa',
+ end:[['Nīlus ___ est.',['fluvius','fluviī'],0],['Nīlus et Rhēnus ___ sunt.',['fluvius','fluviī'],1],['Sicilia ___ est.',['īnsula','īnsulae'],0],['Sicilia et Sardinia ___ sunt.',['īnsula','īnsulae'],1],
+  ['Brundisium ___ est.',['oppidum','oppida'],0],['Sparta et Delphī ___ sunt.',['oppidum','oppida'],1],['Italia in Eurōpā ___.',['est','sunt'],0],['Italia et Graecia in Eurōpā ___.',['est','sunt'],1],
+  ['Tiberis fluvius ___ est.',['parvus','parva'],0],['Melita īnsula ___ est.',['parvus','parva'],1],['Tusculum oppidum ___ est.',['parvum','parva'],0],['A et B litterae ___ sunt.',['Latīnus','Latīnae'],1],
+  ['In Graeciā ___ īnsulae sunt.',['multae','multī'],0],['Sparta oppidum ___ est.',['Graecus','Graecum'],1]]}};
+const LEVELS=CH.levels, ORDER=[...LEVELS.map(l=>l.id),'c1rev'];
+const ALL=[];
+LEVELS.forEach(l=>{l.items=l.w.map(([la,en,img])=>{const o={la,en,img,k:'c1|'+la,lv:l.id};ALL.push(o);return o});l.tfs=l.tf.map(([la,v,en,m])=>({la,v,en,m,k:'tf|'+la,lv:l.id}))});
+const LV=id=>LEVELS.find(l=>l.id===id);
+const ENDS=CH.review.end.map(([s,o,a])=>({la:s,o,a,k:'end|'+s,lv:'c1rev'}));
+
+/* ================= STATE ================= */
+const KEY='ludus-latinus-v2';
+const fresh=()=>({v:2,xp:0,days:{},w:{},lv:{},log:[],prof:null,tut:0,set:{snd:false,en:'auto',fcEn:false}});
+let S=fresh();
+try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===2)S=Object.assign(fresh(),j)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ds(new Date());
+const dnum=s=>{const[y,m,d]=s.split('-');return Math.round(new Date(+y,m-1,+d).getTime()/864e5)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const ws=k=>S.w[k]||(S.w[k]={s:0,c:0,w:0,b:0,ty:[],el:0,le:0,m:0});
+const box=k=>(S.w[k]?S.w[k].b:0);
+const IV=[0,1,2,4,7,14];
+function isDue(o){const w=S.w[o.k];if(!w||!w.s)return false;if(w.wd===today()||!w.b)return true;return !w.ld||dnum(today())-dnum(w.ld)>=IV[w.b]}
+const dueList=()=>ALL.filter(isDue);
+function rec(o,ok,dir,typed){const w=ws(o.k),d=today();w.s++;w.t=Date.now();if(ok){w.c++;w.wd=null;if(w.ld!==d){w.b=Math.min(5,w.b+1);w.ld=d}}else{w.w++;w.wd=d;w.b=Math.max(0,w.b-1);if(dir==='el')w.el++;if(dir==='le')w.le++;if(typed){w.ty.push(typed);w.ty=w.ty.slice(-4)}}}
+function streak(){let n=0;const d=new Date();if(!S.days[ds(d)])d.setDate(d.getDate()-1);while(S.days[ds(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function addXP(n){S.xp+=n;const d=today();S.days[d]=(S.days[d]||0)+n}
+const goalXP=()=>({5:30,10:60,15:90,20:120})[S.prof?.goal||10]||60;
+function wt(o){const w=S.w[o.k];if(!w)return 6;return 1+(5-w.b)*2+Math.min(w.w,4)*1.5}
+function pick(arr,n){const p=arr.slice(),out=[];while(out.length<n&&p.length){let r=Math.random()*p.reduce((a,o)=>a+wt(o),0),i=0;for(;i<p.length-1;i++){r-=wt(p[i]);if(r<=0)break}out.push(p.splice(i,1)[0])}return out}
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[?.!,…“”"'\-]/g,'').replace(/\s+/g,' ').trim();
+const exact=s=>s.normalize('NFC').toLowerCase().replace(/[?.!,…“”"'\-]/g,'').replace(/\s+/g,' ').trim();
+const mastered=items=>items.filter(o=>box(o.k)>=3).length;
+const tiles=items=>items.map(o=>`<i class="t b${box(o.k)}" title="${esc(o.la)}"></i>`).join('');
+const lvs=id=>S.lv[id]||(S.lv[id]={});
+const passed=id=>!!(S.lv[id]&&S.lv[id].pass);
+function unlocked(id){const i=ORDER.indexOf(id);if(i<=0)return true;if((S.prof?.start||1)>1)return true;return passed(ORDER[i-1])}
+const enOn=()=>S.set.en==='always'||(S.set.en!=='never'&&!passed('c1l3'));
+const L2=(la,en)=>`<span class="la">${la}</span>${enOn()?`<span class="en">${en}</span>`:''}`;
+const nm=()=>S.prof&&S.prof.name?esc(S.prof.name):'discipule';
+let ac;
+function tone(ok){try{if(!ok&&navigator.vibrate)navigator.vibrate(50)}catch(e){}if(!S.set.snd)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.setValueAtTime(ok?620:200,t);if(ok)o.frequency.setValueAtTime(880,t+.08);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)}catch(e){}}
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
+
+/* map + pictures */
+function MAP(hl=[]){
+  const y=v=>v*0.5629;
+  const riv=Object.entries(RIV).filter(([n])=>hl.includes(n)).map(([n,p])=>`<polyline points="${p.map(([a,b])=>a+','+y(b)).join(' ')}" fill="none" stroke="#c8442b" stroke-width="1.1" stroke-linecap="round"/>`).join('');
+  const lab=Object.entries(PL).filter(([n])=>hl.includes(n)).map(([n,[a,b]])=>`<span class="ml hl${DOTS.includes(n)?' dot':''}" style="left:${a}%;top:${b}%">${n}</span>`).join('')
+   +Object.entries(RIVL).filter(([n])=>hl.includes(n)).map(([n,[a,b]])=>`<span class="ml hl" style="left:${a}%;top:${b}%">${n}</span>`).join('')
+   +Object.entries(CONT).map(([n,[a,b]])=>`<span class="ml cont" style="left:${a}%;top:${b}%">${n}</span>`).join('');
+  return `<div class="mapw"><img src="${IMG.map}" alt="Map of the Roman world"><svg viewBox="0 0 100 56.29" preserveAspectRatio="none">${riv}</svg>${lab}</div>`}
+const PIC=k=>k?`<img class="pic" src="${IMG[k]}" alt="">`:'';
+const BIG=t=>`<div class="pw la" style="text-align:center;font-size:44px;margin:10px 0 18px;letter-spacing:.1em">${t}</div>`;
+function visual(x){if(!x)return '';if(x.img)return PIC(x.img);if(x.big)return BIG(x.big);if(x.map)return MAP(x.map);return ''}
+
+const app=document.getElementById('app'),tabsEl=document.getElementById('tabs');
+let G=null,timer=null,TAB='today';
+
+/* ================= WELCOME / DETAILS / TUTORIAL ================= */
+function welcome(){tabsEl.hidden=true;app.innerHTML=`<div class="wel"><div><h1>Lūdus Latīnus</h1><p>Salvē! Learn Latin with <i>Familia Romana</i>.</p></div><button class="cta" data-a="dstart">Incipe!<small>Begin</small></button></div>`}
+let D={};
+const DSTEPS=['name','start','goal','ai','why','sum'];
+function details(i){
+  tabsEl.hidden=true;D.i=i;const s=DSTEPS[i];let b='';
+  if(s==='name')b=`<h2 class="la" style="font-size:28px;margin:6px 0 0">Quid est nōmen tibi?</h2><p class="ask">What’s your name?</p><input class="inp" id="nm" value="${esc(D.name||'')}" placeholder="Your name (optional)" autocomplete="given-name"><p class="pw la" id="hi" style="font-size:24px;margin-top:16px">Salvē, ${D.name?esc(D.name):'discipule'}!</p><p class="cap">Everything you tell us stays on your phone, unless you copy it out yourself.</p>`;
+  if(s==='start')b=`<h2 style="margin:6px 0">Where are you starting?</h2><div class="choice"><button data-a="dset" data-k="start" data-v="1" class="${D.start===1?'on':''}">Brand new to Latin<small>Start at Chapter I</small></button><button data-a="dset" data-k="start" data-v="2" class="${D.start>1?'on':''}">I’ve already started the book<small>Everything in Chapter I opens up</small></button></div>
+   <span class="label">Do you have the book?</span><div class="chips">${[['paper','Paper book'],['pdf','PDF or ebook'],['none','Not yet']].map(([v,t])=>`<button data-a="dset" data-k="book" data-v="${v}" class="${D.book===v?'on':''}">${t}</button>`).join('')}</div>`;
+  if(s==='goal')b=`<h2 style="margin:6px 0">Daily goal</h2><p class="ask">How much time most days?</p><div class="choice">${[[5,'Relaxed'],[10,'Regular'],[15,'Serious'],[20,'Intense']].map(([v,t])=>`<button data-a="dset" data-k="goal" data-v="${v}" class="${D.goal===v?'on':''}">${v} minutes a day<small>${t}</small></button>`).join('')}</div>`;
+  if(s==='ai')b=`<h2 style="margin:6px 0">Do you use an AI?</h2><p class="ask">We’ll show you how to set it up as your Latin tutor.</p><div class="choice">${['Claude','ChatGPT','Gemini','Other','None yet'].map(v=>`<button data-a="dset" data-k="ai" data-v="${v}" class="${D.ai===v?'on':''}">${v}</button>`).join('')}</div>`;
+  if(s==='why')b=`<h2 style="margin:6px 0">Why are you learning?</h2><p class="ask">Optional. Tap any that fit. We’ll remind you on days you’re flagging.</p><div class="chips">${['Read Latin','Think in Latin','Travel','History','Study or school','Just for fun'].map(v=>`<button data-a="dwhy" data-v="${v}" class="${(D.why||[]).includes(v)?'on':''}">${v}</button>`).join('')}</div><input class="inp" id="whyt" style="font-size:17px" value="${esc(D.whyText||'')}" placeholder="In your own words (optional)">`;
+  if(s==='sum')b=`<div class="end"><div class="burst">${burst()}</div><h2 class="la">Salvē, ${D.name?esc(D.name):'discipule'}!</h2><p class="lead">Starting at <b>${D.start>1?'your chapter':'Chapter I'}</b> · <b>${D.goal} minutes</b> a day${D.ai&&D.ai!=='None yet'?` · tutor: <b>${esc(D.ai)}</b>`:''}</p>${D.book==='none'?'<p class="cap">You’ll need the book soon. Start here explains how to get it.</p>':''}<button class="big" data-a="dfinish">Begin the tutorial</button></div>`;
+  const can=s==='start'?D.start&&D.book:s==='goal'?D.goal:s==='ai'?D.ai:true;
+  app.innerHTML=`<div class="game"><div class="gtop">${i?'<button class="x" data-a="dback" aria-label="Back">←</button>':'<span style="width:44px"></span>'}<div class="dots" style="flex:1">${DSTEPS.slice(0,5).map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>${s==='why'?'<button class="skip" data-a="dnext">Skip</button>':'<span style="width:44px"></span>'}</div><div class="board">${b}${s!=='sum'?`<button class="next" data-a="dnext" ${can?'':'disabled style="opacity:.45"'}>Next</button>`:''}</div></div>`;
+  const n=document.getElementById('nm');if(n)n.addEventListener('input',()=>{D.name=n.value.trim();document.getElementById('hi').textContent='Salvē, '+(D.name||'discipule')+'!'});
+}
+function dnext(){const s=DSTEPS[D.i];if(s==='name'){const n=document.getElementById('nm');D.name=n?n.value.trim():''}if(s==='why'){const t=document.getElementById('whyt');D.whyText=t?t.value.trim():''}
+  if(s==='start'&&!(D.start&&D.book))return;if(s==='goal'&&!D.goal)return;if(s==='ai'&&!D.ai)return;details(D.i+1)}
+function dfinish(){S.prof={name:D.name||'',start:D.start,book:D.book,goal:D.goal,ai:D.ai,why:D.why||[],whyText:D.whyText||''};save();tutorial(0)}
+
+const TUT=['read','how','try','tutor','ready'];
+function tutorial(i){
+  tabsEl.hidden=true;G={mode:'tut',i,q:0,lock:false};const s=TUT[i];let b='';
+  if(s==='read')b=`<p class="ask">Step 1 of 5</p><h2 style="margin:0 0 6px">You can already read Latin</h2>${MAP(['Rōma','Italia'])}<div class="pw la">Rōma in Italiā est.</div><p class="ask">What do you think it means? Have a guess, then tap.</p><div id="rev"><button class="ghost" data-a="trev">Show me</button></div>`;
+  if(s==='how')b=`<p class="ask">Step 2 of 5</p><h2 style="margin:0 0 6px">How a level works</h2><p class="lead">Each level is a small piece of the book, so you’re never far from a win.</p><div class="flow"><div><i>1</i><span>${L2('Prōlogus','get ready: pictures and guess-first words')}</span></div><div><i>2</i><span>${L2('Legē','read: a few lines in your book')}</span></div><div><i>3</i><span>${L2('Lūde','play: games with the new words')}</span></div><div><i>4</i><span>${L2('Probā','test yourself: pass to open the next level')}</span></div></div><button class="next" data-a="tnext">Next</button>`;
+  if(s==='try')b=tryQ();
+  if(s==='tutor'){const ai=S.prof?.ai;b=`<p class="ask">Step 4 of 5</p><h2 style="margin:0 0 6px">Meet your tutor</h2><p class="lead">The book is your teacher. This app is your practice. ${ai&&ai!=='None yet'?`<b>${esc(ai)}</b> can be your patient tutor, any time.`:'An AI can be your patient tutor, any time.'}</p><ul class="tips"><li>Chat with you in Latin, using only words you know</li><li>Check the exercises in your book</li><li>Explain anything you’re stuck on</li></ul>${ai==='None yet'?'<p class="cap">No AI? No problem. The app works fine without one.</p>':''}<div class="two" style="margin-top:12px"><button class="sm" data-a="tnext">Later</button><button class="go" data-a="ttutor">Set it up now</button></div>`}
+  if(s==='ready')b=`<div class="end"><div class="burst">${burst()}</div><h2 class="la">Parātus es!</h2><p class="ask">You’re ready, ${nm()}.</p><p class="lead">Your first step: the <b>Chapter I Prōlogus</b>. Have your book open at page 7.</p><button class="big" data-a="tdone">Let’s go</button></div>`;
+  app.innerHTML=`<div class="game"><div class="gtop"><span style="width:44px"></span><div class="dots" style="flex:1">${TUT.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>${s!=='ready'?'<button class="skip" data-a="tdone">Skip</button>':'<span style="width:44px"></span>'}</div><div class="board">${b}</div></div>`;
+}
+const TQ=[{v:'img',img:'insula',ctx:'Sicilia <b>īnsula</b> est.',ask:'What is <b class="la">īnsula</b>?',o:['island','river','town']},{v:'',ctx:'<b>Salvē!</b>',ask:'What does it mean?',o:['hello','goodbye','thank you']},{v:'tf',ctx:'Rōma in Italiā est.',ask:'Vērum aut falsum? (true or false?)'}];
+function tryQ(){const q=TQ[G.q];G.lock=false;if(q.v==='tf')return `<p class="ask">Step 3 of 5 · Try it (${G.q+1}/3)</p>${MAP(['Rōma','Italia'])}<div class="pw la">${q.ctx}</div><p class="ask">${q.ask}</p><div class="two"><button class="yes" data-a="tans" data-j="0">Vērum</button><button class="no" data-a="tans" data-j="1">Falsum</button></div><div class="fb" id="fb"></div>`;
+  G.topts=shuf(q.o);return `<p class="ask">Step 3 of 5 · Try it (${G.q+1}/3)</p>${q.img?PIC(q.img):''}<div class="pw la">${q.ctx}</div><p class="ask">${q.ask}</p><div class="opts">${G.topts.map((x,j)=>`<button class="opt" data-a="tans" data-j="${j}">${x}</button>`).join('')}</div><div class="fb" id="fb"></div>`}
+function tans(j){if(G.lock)return;G.lock=true;const q=TQ[G.q];let ok;const fb=document.getElementById('fb');
+  if(q.v==='tf'){ok=j===0;fb.innerHTML=`<b>${ok?'Rēctē!':'It’s vērum.'}</b> Rome is in Italy.`}
+  else{ok=G.topts[j]===q.o[0];const bs=app.querySelectorAll('.opt');bs[G.topts.indexOf(q.o[0])].classList.add('right');if(!ok)bs[j].classList.add('wrong');fb.innerHTML=`<b>${ok?'Yes!':'Good guess!'}</b> ${q.o[0]==='island'?'īnsula = island.':'salvē = hello.'}`}
+  tone(ok);fb.className='fb on '+(ok?'good':'oops');
+  fb.innerHTML+=G.q<2?'<button class="next" data-a="tq">Next</button>':`<p style="margin:10px 0 0"><b>+10 XP.</b> Your first tiles are in your mosaic. Words come back over the next few days: that’s what makes them stick.</p><button class="next" data-a="tnext">Next</button>`;
+  if(G.q===2){addXP(10);save()}}
+
+/* ================= SHELL / TABS ================= */
+const ICON={today:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',path:'<path d="M5 20c0-6 14-4 14-10a4 4 0 0 0-8 0M5 20h2M17 20h2"/><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/>',practice:'<path d="M4 6h16M4 12h16M4 18h10"/>',ludi:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',tutor:'<path d="M4 5h16v11H9l-5 4z"/>'};
+const TABS=[['today','Hodiē','Today'],['path','Iter','Path'],['practice','Exercitātiō','Practice'],['ludi','Lūdī','Fun'],['tutor','Magister','Tutor']];
+function setTabs(tab){tabsEl.hidden=false;tabsEl.innerHTML=TABS.map(([id,la,en])=>`<button data-a="tab" data-id="${id}" class="${id===tab?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${ICON[id]}</svg>${enOn()?en:la}</button>`).join('')}
+function shell(tab){TAB=tab;clearInterval(timer);G=null;setTabs(tab);
+  ({today:todayTab,path:pathTab,practice,ludi,tutor:tutorTab})[tab]();window.scrollTo(0,0)}
+
+/* next step on the Path */
+function nextStep(){
+  for(const id of ORDER){if(!unlocked(id))break;if(passed(id))continue;
+    if(id==='c1rev'){return {id,lv:null,t:'Chapter I review',s:'Endings, the Pēnsa and a final checkpoint',img:IMG.map,act:'review'}}
+    const l=LV(id),st=lvs(id),pl=(st.games||0);
+    if(!st.pro)return {id,lv:l,t:`Level ${l.n} · Prōlogus`,s:`Get ready for lines ${l.lines}`,act:'pro'};
+    if(!st.read)return {id,lv:l,t:`Level ${l.n} · Legē`,s:`Read lines ${l.lines} in your book`,act:'read'};
+    if(pl<2)return {id,lv:l,t:`Level ${l.n} · Lūde`,s:'Play the games with the new words',act:'level'};
+    return {id,lv:l,t:`Level ${l.n} · Probā`,s:'Pass the checkpoint to open the next level',act:'check'}}
+  return {id:null,t:'Chapter I complete!',s:'Chapter II is coming soon. Keep your words fresh with the daily review.',img:IMG.map,act:'practice'}}
+function todayTab(){
+  const td=S.days[today()]||0,g=goalXP(),due=dueList().length,ns=nextStep(),m=mastered(ALL);
+  const seen=ALL.filter(o=>S.w[o.k]&&S.w[o.k].s),wod=(seen.length?seen:LV('c1l1').items)[dnum(today())%(seen.length||9)];
+  const cimg=ns.img||(ns.lv&&ns.lv.img?IMG[ns.lv.img]:IMG.map);
+  app.innerHTML=`<div class="top"><div class="wrap"><div class="hrow"><h1 class="la">Salvē, ${nm()}!</h1><button class="chip" data-a="settings">Settings</button></div>
+  <div class="stats"><div class="stat"><b>${S.xp}</b><span>XP</span></div><div class="stat"><b>${streak()}</b><span>day streak</span></div><div class="stat"><b>${m}/${ALL.length}</b><span>words gold</span></div></div>
+  <div style="margin-top:12px;font-size:14px">Today: ${td} / ${g} XP${td>=g?' · goal reached, optimē!':''}<div class="bar"><i style="width:${Math.min(100,td/g*100)}%"></i></div></div></div></div>
+  <div class="wrap"><div class="card lift"><button class="cont" data-a="go" data-act="${ns.act}" data-id="${ns.id||''}"><img src="${cimg}" alt=""><span><span class="cap" style="margin:0">${enOn()?'Continue':'Perge'}</span><h2>${ns.t}</h2><p>${ns.s}</p></span></button><button class="big" data-a="go" data-act="${ns.act}" data-id="${ns.id||''}">${ns.act==='practice'?'Practise':'Continue'}</button></div>
+  ${due?`<button class="card cont" style="grid-template-columns:1fr auto" data-a="due"><span><h2>Daily review</h2><p>${due} word${due>1?'s':''} ready for another go. This is what makes them stick.</p></span><span class="badge">${due}</span></button>`:''}
+  <div class="card"><div class="tiles">${tiles(ALL)}</div><p class="cap">Every tile is a word. It warms up each day you get it right, and turns gold after 3 different days.</p></div>
+  <div class="card wod"><div><span class="cap" style="margin:0">Word of the day</span><div class="la">${esc(wod.la)}</div><p style="margin:0">${esc(wod.en)}</p></div>${wod.img?`<img src="${IMG[wod.img]}" alt="" style="width:72px;height:72px;border-radius:12px;margin-left:auto">`:''}</div>
+  ${S.prof&&(S.prof.why||[]).length&&streak()===0&&S.xp>0?`<div class="card"><p style="margin:0">Remember why you started: <b>${esc([...S.prof.why,S.prof.whyText].filter(Boolean).join(', '))}</b>. Even five minutes counts.</p></div>`:''}</div>`}
+
+function pathTab(){
+  const lvRow=(id,n,t,s,lines)=>{const lk=!unlocked(id),dn=passed(id),now=!lk&&!dn&&nextStep().id===id;return `<button class="lvl ${lk?'lock':dn?'done':now?'now':''}" data-a="${lk?'locked':id==='c1rev'?'review':'level'}" data-id="${id}"><span class="n">${n}</span><span><b class="la">${t}</b><small>${s} · <span style="white-space:nowrap">lines ${lines}</span></small></span><span>${dn?'✓':lk?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>':'›'}</span></button>`};
+  app.innerHTML=`<div class="top"><div class="wrap"><h1 class="la">Iter</h1><p style="margin:4px 0 0;opacity:.9">${enOn()?'Your path through the book':''}</p></div></div><div class="wrap">
+  <div class="card lift"><span class="cap" style="margin:0">Capitulum ${CH.n}</span><h2>${CH.t}</h2><p>${CH.s} · ${CH.pages}</p><div class="tiles" style="margin-top:8px">${tiles(ALL)}</div></div>
+  ${LEVELS.map(l=>lvRow(l.id,l.n,l.t,l.s,l.lines)).join('')}${lvRow('c1rev','R',CH.review.t,CH.review.s,'84–106')}
+  <div class="card" style="opacity:.7"><span class="cap" style="margin:0">Capitulum II</span><h2>Familia Rōmāna</h2><p>Coming soon.</p></div></div>`}
+
+/* ================= LEVEL ================= */
+function level(id){
+  const l=LV(id),st=lvs(id);clearInterval(timer);G=null;TAB='path';setTabs('path');
+  const gm=[['flash','Chartae','Flashcards',st.bf!=null?`${st.bf} known`:''],['quiz','Certāmen','Quiz',st.bq!=null?`Best ${st.bq}/10`:''],['match','Pārēs','Match pairs',st.bm?`Best ${st.bm}s`:''],['tf','Vērum aut falsum','True or false',st.bt!=null?`Best ${st.bt}`:'']];
+  app.innerHTML=`<div class="top"><div class="wrap"><button class="back" data-a="tab" data-id="path">← ${enOn()?'Path':'Iter'}</button><h1 class="la">${l.t}</h1><p style="margin:4px 0 0;opacity:.9">Level ${l.n} · ${l.s} · lines ${l.lines}</p></div></div><div class="wrap">
+  <div class="card lift"><div class="tiles">${tiles(l.items)}</div><p class="cap">${mastered(l.items)}/${l.items.length} words gold</p></div>
+  <div class="steps">
+   <button class="step ${st.pro?'done':''}" data-a="pro" data-id="${id}"><span class="ic">${st.pro?'✓':'1'}</span><span><b>${L2('Prōlogus','get ready')}</b><p>Pictures, guess-first words and one thing to notice.</p></span></button>
+   <button class="step ${st.read?'done':''}" data-a="read" data-id="${id}"><span class="ic">${st.read?'✓':'2'}</span><span><b>${L2('Legē','read')}</b><p>Lines ${l.lines} of Chapter I in your book.</p></span></button>
+   <div class="step ${st.games?'done':''}"><span class="ic">${st.games>=2?'✓':'3'}</span><span><b>${L2('Lūde','play')}</b><p>Play at least two games, then test yourself.</p><div class="games">${gm.map(g=>`<button data-a="play" data-m="${g[0]}" data-id="${id}"><b class="la">${g[1]}</b>${enOn()?`<span class="cap" style="margin:0">${g[2]}</span>`:''}${g[3]?`<em>${g[3]}</em>`:''}</button>`).join('')}</div></span></div>
+   <button class="step ${st.pass?'done':''} ${st.read?'':'lock'}" data-a="${st.read?'check':'needread'}" data-id="${id}"><span class="ic">${st.pass?'✓':'4'}</span><span><b>${L2('Probā','test yourself')}</b><p>${st.pass?`Passed${st.bc!=null?` · best ${st.bc}/10`:''}. Take it again any time.`:'10 questions. Get 8 right to open the next level.'}</p></span></button>
+  </div>
+  <details><summary>Words in this level (${l.items.length})</summary><ul class="wl">${l.items.map(o=>`<li><i class="t b${box(o.k)}"></i><span class="la">${esc(o.la)}</span><span>${esc(o.en)}</span></li>`).join('')}</ul></details></div>`;
+  window.scrollTo(0,0)}
+
+/* Prōlogus */
+function startPro(id){const l=LV(id);G={mode:'pro',id,l,i:0,steps:['hi',...l.pro.g.map((_,j)=>'g'+j),'notice','end'],t0:Date.now()};G.n=G.steps.length-1;tabsEl.hidden=true;draw()}
+function dPro(){
+  const l=G.l,p=l.pro,s=G.steps[G.i];G.lock=false;let b='';
+  if(s==='hi')b=`<p class="ask">Prōlogus · Level ${l.n}</p><h2 class="la" style="margin:0 0 6px">${l.t}</h2>${visual(p)}<p class="lead">${p.scene}</p><div class="tips" style="padding-left:14px">Read the Latin and guess what it means from the picture. Wrong guesses are fine: they help it stick.</div><button class="next" data-a="pnext">Let’s go</button>`;
+  else if(s[0]==='g'){const q=p.g[+s.slice(1)];G.popts=shuf(q.o);b=`<p class="ask">Guess from the picture</p>${visual(q)}<div class="pw la" style="font-size:clamp(22px,6.5vw,30px)">${q.ctx}</div><p class="ask">What does <b class="la">${q.w}</b> mean?</p><div class="opts">${G.popts.map((x,j)=>`<button class="opt" data-a="pg" data-j="${j}">${x}</button>`).join('')}</div><div class="fb" id="fb"></div>`}
+  else if(s==='notice'){const n=p.notice;b=`<p class="ask">One thing to notice</p><h2 style="margin:0 0 6px">${n.h}</h2><div class="pl la">${n.rows.map(r=>`<div><span>${r[0]}</span><span>→</span><span>${r[1]}</span></div>`).join('')}</div>${n.ex?`<div class="pw la" style="font-size:20px">${n.ex}</div>`:''}<p class="lead">${n.tip} No need to learn it yet.</p><button class="next" data-a="pnext">Got it</button>`}
+  else b=`<div class="end"><div class="burst">${burst()}</div><h2 class="la">Parātus es!</h2><p class="lead">Now open your book at <b>Chapter I, lines ${l.lines}</b>.</p><button class="big" data-a="pdone">Done (+15 XP)</button></div>`;
+  app.innerHTML=s==='end'?`<div class="board">${b}</div>`:frame(b,'')}
+function pGuess(j){if(G.lock)return;G.lock=true;const q=G.l.pro.g[+G.steps[G.i].slice(1)],ok=G.popts[j]===q.o[0],bs=app.querySelectorAll('.opt');bs[G.popts.indexOf(q.o[0])].classList.add('right');if(!ok)bs[j].classList.add('wrong');tone(ok);
+  const fb=document.getElementById('fb');fb.className='fb on '+(ok?'good':'oops');fb.innerHTML=`<b>${ok?'Yes!':'Good guess!'}</b> <span class="la">${q.w}</span> = ${q.o[0]}. ${q.why}<button class="next" data-a="pnext">Next</button>`;fb.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function pDone(){const st=lvs(G.id);if(!st.pro){st.pro=1;addXP(15)}S.log.push({d:today(),m:'pro',l:G.id,sc:1,n:1});save();level(G.id);toast('Now read the lines in your book')}
+
+/* Legē */
+function readStep(id){const l=LV(id),st=lvs(id);tabsEl.hidden=true;
+  app.innerHTML=`<div class="game"><div class="gtop"><button class="x" data-a="back" data-id="${id}" aria-label="Back">✕</button><span style="flex:1"></span></div><div class="board"><p class="ask">${L2('Legē','read')}</p><h2 style="margin:0 0 6px">Chapter I, lines ${l.lines}</h2>${visual(l.pro)}
+  <p class="lead">Open your book at Chapter I (${CH.pages}) and read lines <b>${l.lines}</b>. The line numbers are in the margin.</p>
+  <ul class="tips"><li>Read slowly, and read each sentence out loud.</li><li>Use the pictures and the notes in the margin.</li><li>Stuck on a word? Keep going. It usually makes sense a line or two later.</li><li>Read it twice: once to understand, once to enjoy.</li></ul>
+  <a class="ghost" href="https://www.youtube.com/results?search_query=Familia+Romana+capitulum+1" target="_blank" rel="noopener">Hear Chapter I read aloud (YouTube) ↗</a>
+  <button class="big" data-a="readdone" data-id="${id}">${st.read?'Read it again ✓':'I’ve read it (+10 XP)'}</button></div></div>`;window.scrollTo(0,0)}
+
+/* rounds */
+function start(mode,id,opts={}){
+  clearInterval(timer);tabsEl.hidden=true;
+  const l=LV(id);let pool=l?l.items:opts.pool||[];
+  G={mode,id,pool,all:l?l.items:ALL,i:0,score:0,combo:0,xp:0,miss:[],t0:Date.now(),title:opts.title};
+  if(mode==='flash'){G.q=pick(pool,Math.min(12,pool.length));G.n=G.q.length;G.again=new Set()}
+  else if(mode==='match'){G.q=pick(pool,Math.min(6,pool.length));G.n=G.q.length;G.left=shuf(G.q);G.right=shuf(G.q);G.sel={};G.done=0;G.wrong=0}
+  else{G.mode='round';G.kind=mode;G.q=opts.q||buildRound(mode,l,pool);G.n=G.q.length}
+  draw()}
+function buildRound(kind,l,pool){
+  if(kind==='tf'){const src=l?l.tfs:LEVELS.filter(x=>passed(x.id)||lvs(x.id).read).flatMap(x=>x.tfs);return pick(src,Math.min(10,src.length)).map(o=>({t:'tf',o}))}
+  if(kind==='check'){const w=pick(pool,Math.min(8,pool.length)).map(o=>({t:'auto',o}));const t=pick(l.tfs,10-w.length).map(o=>({t:'tf',o}));return shuf(w.concat(t))}
+  if(kind==='rcheck'){const w=pick(ALL,10).map(o=>({t:'auto',o}));const e=pick(ENDS,5).map(o=>({t:'end',o}));return shuf(w.concat(e))}
+  if(kind==='end')return pick(ENDS,10).map(o=>({t:'end',o}));
+  return pick(pool,Math.min(10,pool.length)).map(o=>({t:'auto',o}))}
+const frame=(inner,extra)=>`<div class="game"><div class="gtop"><button class="x" data-a="quit" aria-label="Quit">✕</button><div class="prog"><i style="width:${G.i/G.n*100}%"></i></div><span class="combo" id="cb">${extra}</span></div><div class="board">${inner}</div></div>`;
+function draw(){({flash:dFlash,match:dMatch,round:dQ,pro:dPro})[G.mode]()}
+const cb=()=>G.combo>1?`×${G.combo}`:'';
+function dQ(){
+  const it=G.q[G.i],o=it.o;G.lock=false;G.it=it;
+  if(it.t==='tf')return dTF(o);if(it.t==='end')return dEnd(o);
+  const b=box(o.k);let t=it.t;
+  if(t==='auto')t=b>=3||(b===2&&Math.random()<.5)?'type':(o.img&&Math.random()<.45?'pic':'mc');
+  if(t==='type')return dType(o);
+  const dir=t==='pic'?'pl':b===0?'le':Math.random()<.5?'le':'el';G.dir=dir;
+  let others=G.all.filter(x=>x.k!==o.k&&x.en!==o.en&&x.la!==o.la);if(others.length<3)others=ALL.filter(x=>x.k!==o.k&&x.en!==o.en&&x.la!==o.la);
+  G.opts=shuf([o,...shuf(others).slice(0,3)]);
+  const head=dir==='pl'?`<p class="ask">${enOn()?'Which word is this?':'Quid est?'}</p>${PIC(o.img)}`:`<p class="ask">${dir==='le'?'What does this mean?':'How do you say this in Latin?'}</p><div class="pw ${dir==='le'?'la':''}">${esc(dir==='le'?o.la:o.en)}</div>`;
+  app.innerHTML=frame(`${head}<div class="opts">${G.opts.map((x,j)=>`<button class="opt ${dir!=='le'?'la':''}" data-a="ans" data-j="${j}">${esc(dir==='le'?x.en:x.la)}</button>`).join('')}</div><div class="fb" id="fb"></div>`,cb())}
+function ansMC(j){if(G.lock)return;G.lock=true;const o=G.it.o,ok=G.opts[j].k===o.k,bs=app.querySelectorAll('.opt');bs[G.opts.indexOf(o)].classList.add('right');rec(o,ok,G.dir==='pl'?'el':G.dir);tone(ok);
+  const fb=document.getElementById('fb');
+  if(ok){G.score++;G.combo++;const g=5+Math.min(G.combo,5);G.xp+=g;fb.className='fb on good';fb.innerHTML=`<b>${['Bene!','Rēctē!','Optimē!','Euge!'][Math.random()*4|0]}</b> +${g} XP`;setTimeout(nextQ,850)}
+  else{G.combo=0;G.miss.push(o);bs[j].classList.add('wrong');fb.className='fb on oops';fb.innerHTML=`Not quite: <b class="la">${esc(o.la)}</b> = ${esc(o.en)}<button class="next" data-a="next">Next</button>`;fb.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+function dType(o){G.h=0;
+  app.innerHTML=frame(`<p class="ask">${box(o.k)>=2?'You know this one: type it in Latin.':'Write this in Latin.'} Long marks (ā, ē…) are a bonus.</p>${o.img&&Math.random()<.5?PIC(o.img):''}<div class="pw">${esc(o.en)}</div>
+  <input class="inp la" id="sp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type the Latin…" enterkeyhint="done"><div class="hint" id="hint"></div>
+  <div class="row3"><button class="sm" data-a="hint">Hint</button><button class="sm" data-a="giveup">Show me</button><button class="go" data-a="check">Check</button></div><div class="fb" id="fb"></div>`,cb());
+  const i=document.getElementById('sp');try{i.focus({preventScroll:true})}catch(e){}}
+function hint(){const o=G.it.o;G.h=Math.min(G.h+1,o.la.length);document.getElementById('hint').textContent=[...o.la].map((c,i)=>i<G.h||c===' '?c:'_').join(' ')}
+function checkType(give){if(G.lock)return;const o=G.it.o,v=document.getElementById('sp').value;if(!v.trim()&&!give)return;G.lock=true;
+  const fb=document.getElementById('fb');let ok=false;
+  if(!give&&exact(v)===exact(o.la)){ok=true;const g=(G.h?6:12)+Math.min(G.combo+1,5);G.xp+=g;fb.className='fb on good';fb.innerHTML=`<b>Perfect!</b> <span class="la">${esc(o.la)}</span> +${g} XP`}
+  else if(!give&&norm(v)===norm(o.la)){ok=true;ws(o.k).m++;const g=(G.h?4:8)+Math.min(G.combo+1,5);G.xp+=g;fb.className='fb on good';fb.innerHTML=`<b>Right!</b> With its long marks: <b class="la">${esc(o.la)}</b> +${g} XP`}
+  else{fb.className='fb on oops';fb.innerHTML=(give?'':`You wrote: <b>${esc(v)}</b><br>`)+`Correct: <b class="la">${esc(o.la)}</b>`;G.miss.push(o)}
+  if(ok){G.score++;G.combo++}else G.combo=0;rec(o,ok,'el',ok||give?'':v.trim());tone(ok);
+  fb.innerHTML+=`<button class="next" data-a="next">Next</button>`;fb.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function dTF(o){app.innerHTML=frame(`<p class="ask">${enOn()?'Vērum aut falsum? (true or false?)':'Vērum aut falsum?'}</p>${o.m&&o.m.length?MAP(o.m):''}<div class="pw la">${esc(o.la)}</div><div class="two"><button class="yes" data-a="tf" data-v="1">Vērum</button><button class="no" data-a="tf" data-v="0">Falsum</button></div><div class="fb" id="fb"></div>`,cb())}
+function ansTF(v){if(G.lock)return;G.lock=true;const o=G.it.o,ok=(v===1)===!!o.v;rec(o,ok,'tf');tone(ok);const fb=document.getElementById('fb');
+  if(ok){G.score++;G.combo++;G.xp+=6+Math.min(G.combo,4);fb.className='fb on good';fb.innerHTML=`<b>${o.v?'Vērum!':'Falsum!'}</b> ${esc(o.en)}`;setTimeout(nextQ,1600)}
+  else{G.combo=0;G.miss.push(o);fb.className='fb on oops';fb.innerHTML=`It’s <b>${o.v?'vērum':'falsum'}</b>. ${esc(o.en)}<button class="next" data-a="next">Next</button>`}fb.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function dEnd(o){G.eopts=shuf(o.o.map((x,j)=>({x,ok:j===o.a})));app.innerHTML=frame(`<p class="ask">${enOn()?'Ūnus aut multī? Pick the right ending.':'Ūnus aut multī?'}</p><div class="pw la">${esc(o.la).replace('___','<b>___</b>')}</div><div class="opts">${G.eopts.map((e,j)=>`<button class="opt la" data-a="eans" data-j="${j}">${esc(e.x)}</button>`).join('')}</div><div class="fb" id="fb"></div>`,cb())}
+function ansEnd(j){if(G.lock)return;G.lock=true;const o=G.it.o,ok=G.eopts[j].ok,bs=app.querySelectorAll('.opt');bs[G.eopts.findIndex(e=>e.ok)].classList.add('right');if(!ok)bs[j].classList.add('wrong');rec(o,ok,'end');tone(ok);
+  const full=o.la.replace('___',o.o[o.a]),fb=document.getElementById('fb');
+  if(ok){G.score++;G.combo++;G.xp+=6;fb.className='fb on good';fb.innerHTML=`<b>Rēctē!</b> <span class="la">${esc(full)}</span>`;setTimeout(nextQ,1300)}
+  else{G.combo=0;G.miss.push({la:full,en:''});fb.className='fb on oops';fb.innerHTML=`<span class="la">${esc(full)}</span><button class="next" data-a="next">Next</button>`}}
+function nextQ(){G.i++;if(G.i>=G.n)return end();draw()}
+
+function dFlash(){const o=G.q[G.i],en=S.set.fcEn;
+  app.innerHTML=frame(`<p class="ask">Tap the card to flip it. Be honest: “Not yet” brings it back.</p><div class="fc" data-a="flip" id="card"><div class="ci"><div class="face">${!en&&o.img?`<img src="${IMG[o.img]}" alt="">`:''}<div class="w ${en?'':'la'}">${esc(en?o.en:o.la)}</div><small>tap to flip</small></div><div class="face b">${en&&o.img?`<img src="${IMG[o.img]}" alt="">`:''}<div class="w ${en?'la':''}">${esc(en?o.la:o.en)}</div><small>${esc(en?o.en:o.la)}</small></div></div></div>
+  <div class="two" id="fbtn" style="visibility:hidden"><button class="no" data-a="fc" data-ok="0">Not yet</button><button class="yes" data-a="fc" data-ok="1">Knew it</button></div><button class="ghost" data-a="fcdir">${en?'Show Latin first':'Show English first'}</button>`,`${G.score}✓`)}
+function ansFlash(ok){const o=G.q[G.i];rec(o,ok,'fc');if(ok){G.score++;G.xp+=3}else{G.miss.push(o);if(!G.again.has(o.k)){G.again.add(o.k);G.q.push(o);G.n++}}nextQ()}
+function dMatch(){const t=()=>((Date.now()-G.t0)/1000|0)+'s';
+  app.innerHTML=frame(`<p class="ask">Tap a Latin word, then its meaning. Be quick!</p><div class="mt"><div class="col">${G.left.map(o=>`<button class="m la" data-a="ml" data-k="${esc(o.k)}">${esc(o.la)}</button>`).join('')}</div><div class="col">${G.right.map(o=>`<button class="m" data-a="mr" data-k="${esc(o.k)}">${esc(o.en)}</button>`).join('')}</div></div>`,t());
+  timer=setInterval(()=>{const c=document.getElementById('cb');if(c)c.textContent=t()},250)}
+function tapMatch(btn,side){app.querySelectorAll(`.m[data-a="${side}"]`).forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');G.sel[side]=btn;
+  if(G.sel.ml&&G.sel.mr){const a=G.sel.ml,b=G.sel.mr,o=G.q.find(x=>x.k===a.dataset.k);G.sel={};
+    if(a.dataset.k===b.dataset.k){a.classList.add('done');b.classList.add('done');rec(o,true,'mt');tone(true);G.done++;G.i=G.done;app.querySelector('.prog i').style.width=G.done/G.n*100+'%';if(G.done===G.n)setTimeout(end,350)}
+    else{G.wrong++;rec(o,false,'le');if(!G.miss.includes(o))G.miss.push(o);tone(false);[a,b].forEach(x=>{x.classList.remove('sel');x.classList.add('shake');setTimeout(()=>x.classList.remove('shake'),400)})}}}
+
+const burst=()=>Array.from({length:9},(_,i)=>`<i style="background:${['#f3cdbd','#e88a70','#c8442b','#efc766','#e0a43a'][i%5]};animation-delay:${i*60}ms"></i>`).join('');
+function end(){
+  clearInterval(timer);const secs=Math.round((Date.now()-G.t0)/1000),kind=G.mode==='round'?G.kind:G.mode,id=G.id,l=LV(id),st=l?lvs(id):null;let line='',extra='',passNow=false;
+  const n=G.mode==='flash'?G.score+G.miss.length:G.n;
+  if(G.mode==='match'){G.xp=Math.max(10,30-G.wrong*3);line=`${secs} seconds · ${G.wrong} slip${G.wrong===1?'':'s'}`;if(st&&(!st.bm||secs<st.bm))st.bm=secs}
+  else line=`${G.score} / ${n} correct`;
+  if(st&&kind!=='check'){st.games=(st.games||0)+1;if(kind==='flash')st.bf=Math.max(st.bf||0,G.score);if(kind==='quiz')st.bq=Math.max(st.bq??0,G.score);if(kind==='tf')st.bt=Math.max(st.bt??0,G.score)}
+  if(kind==='check'&&st){st.bc=Math.max(st.bc??0,G.score);if(G.score>=8&&!st.pass){st.pass=1;passNow=true;G.xp+=30}}
+  if(kind==='rcheck'){const r=lvs('c1rev');r.bc=Math.max(r.bc??0,G.score);if(G.score>=12&&!r.pass){r.pass=1;passNow=true;G.xp+=50}}
+  if(kind==='check'||kind==='rcheck'){const need=kind==='check'?8:12;extra=passNow?`<p class="lead"><b>Passed!</b> ${kind==='check'?(ORDER[ORDER.indexOf(id)+1]==='c1rev'?'The Chapter I review is open.':'The next level is open.'):'Chapter I is complete. Optimē!'}</p>`:(G.score>=need?'<p class="lead">Passed again. Well done.</p>':`<p class="lead">You need ${need} to pass. You’re close. Play a game or two, then try again.</p>`)}
+  addXP(G.xp);S.log.push({d:today(),m:kind,l:id||'mix',sc:G.score,n,s:secs});S.log=S.log.slice(-300);save();
+  const p=G.score/Math.max(1,n),msg=p>=1?['Optimē!','excellent!']:p>=.7?['Bene!','well done!']:['Bonum initium!','a good start'];
+  const back=id&&l?`<button class="ghost" data-a="back" data-id="${id}">Back to the level</button>`:id==='c1rev'?'<button class="ghost" data-a="review">Back to the review</button>':'<button class="ghost" data-a="tab" data-id="practice">Back to practice</button>';
+  app.innerHTML=`<div class="board end"><div class="burst">${burst()}</div><h2 class="la">${passNow?'Probātum!':msg[0]}</h2><p class="ask">${passNow?'passed!':msg[1]}</p><p style="font-size:20px;font-weight:800;margin:10px 0 0">${line}</p><p class="ask">+${G.xp} XP · today ${S.days[today()]} / ${goalXP()}</p>${extra}
+  ${G.miss.length?`<div class="missed"><b>Worth another look</b>${[...new Set(G.miss)].map(o=>`<div><b class="la">${esc(o.la)}</b>${o.en?` · ${esc(o.en)}`:''}</div>`).join('')}</div>`:''}
+  ${passNow&&kind==='check'?'<button class="next" data-a="tab" data-id="today">Continue</button>':`<button class="next" data-a="again">Iterum! (again)</button>`}${back}</div>`;G.done_=1}
+
+/* ================= REVIEW ================= */
+function review(){const r=lvs('c1rev');clearInterval(timer);G=null;TAB='path';setTabs('path');
+  app.innerHTML=`<div class="top"><div class="wrap"><button class="back" data-a="tab" data-id="path">← ${enOn()?'Path':'Iter'}</button><h1 class="la">${CH.review.t}</h1><p style="margin:4px 0 0;opacity:.9">${CH.review.s} · lines 84–106 and the Pēnsa</p></div></div><div class="wrap">
+  <div class="card lift"><div class="tiles">${tiles(ALL)}</div><p class="cap">${mastered(ALL)}/${ALL.length} Chapter I words gold</p></div>
+  <div class="steps">
+   <button class="step" data-a="play" data-m="end" data-id="c1rev"><span class="ic">1</span><span><b>${L2('Ūnus aut multī','one or more than one?')}</b><p>Read lines 84–106 (the grammar page), then pick the right endings.</p></span></button>
+   <div class="step"><span class="ic">2</span><span><b>${L2('Pēnsa','the book’s exercises')}</b><p>Do Pēnsum A, B and C at the end of Chapter I. Then copy this, add your answers, and paste it to your AI tutor to check.</p><button class="ghost" data-a="copyp" data-k="pensa">Copy “check my Pēnsa”</button></span></div>
+   <button class="step ${r.pass?'done':''}" data-a="play" data-m="rcheck" data-id="c1rev"><span class="ic">${r.pass?'✓':'3'}</span><span><b>${L2('Probātiō','final checkpoint')}</b><p>${r.pass?`Passed${r.bc!=null?` · best ${r.bc}/15`:''}.`:'15 questions from the whole chapter. Get 12 right.'}</p></span></button>
+   <button class="step" data-a="tab" data-id="tutor"><span class="ic">4</span><span><b>Tell your tutor</b><p>Export your stats so your AI can see what’s strong and what needs work.</p></span></button>
+  </div></div>`;window.scrollTo(0,0)}
+
+/* ================= PRACTICE / LŪDĪ ================= */
+function practice(){const seen=ALL.filter(o=>S.w[o.k]&&S.w[o.k].s),due=dueList();
+  app.innerHTML=`<div class="top"><div class="wrap"><h1 class="la">Exercitātiō</h1><p style="margin:4px 0 0;opacity:.9">Make what you’ve learned stick</p></div></div><div class="wrap">
+  ${seen.length?`<button class="card cont lift" style="grid-template-columns:1fr auto" data-a="due"><span><h2>Daily review</h2><p>${due.length?`${due.length} word${due.length>1?'s':''} due today.`:'Nothing due. 10 questions on your weakest words.'}</p></span><span class="badge ${due.length?'':'ok'}">${due.length||'✓'}</span></button>
+  <div class="row2" style="margin-top:12px"><button class="mini" data-a="mix" data-m="quiz"><b class="la">Certāmen</b><span>Mixed quiz, all your words</span></button><button class="mini" data-a="mix" data-m="match"><b class="la">Pārēs</b><span>Match race</span></button><button class="mini" data-a="mix" data-m="flash"><b class="la">Chartae</b><span>Flashcards</span></button><button class="mini" data-a="mix" data-m="tf"><b class="la">Vērum aut falsum</b><span>Sentences from levels you’ve read</span></button></div>`
+  :'<div class="card lift"><h2>Nothing to practise yet</h2><p>Start the first level on the Path, and your words will gather here.</p><button class="big" data-a="tab" data-id="path">Go to the Path</button></div>'}</div>`}
+function ludi(){app.innerHTML=`<div class="top"><div class="wrap"><h1 class="la">Lūdī</h1><p style="margin:4px 0 0;opacity:.9">For when you’re not in the mood to study</p></div></div><div class="wrap">
+  <div class="card lift"><h2>Coming soon</h2><p>Fun ways to use the Latin you’ve learned, a few minutes at a time:</p><ul class="tips"><li>Roman numerals challenge</li><li>Label things around your house</li><li>Mini-stories using only your words</li><li>Puzzles and speed rounds</li></ul></div></div>`}
+
+/* ================= TUTOR ================= */
+const known=()=>{const read=LEVELS.filter(l=>lvs(l.id).read||lvs(l.id).pass);return (read.length?read:[LEVELS[0]]).flatMap(l=>l.items).map(o=>o.la)};
+const curLevel=()=>{const ns=nextStep();return ns.lv?`Chapter I, level ${ns.lv.n} (lines ${ns.lv.lines})`:ns.id==='c1rev'?'the Chapter I review':'finished Chapter I'};
+function aiSetup(){const p=S.prof||{};return `You are my Latin tutor. I'm learning Latin from scratch with Familia Romana (Hans Ørberg's Lingua Latina per se Illustrata) and the app Lūdus Latīnus.${p.name?` My name is ${p.name}.`:''}${(p.why||[]).length||p.whyText?` I'm learning because: ${[...(p.why||[]),p.whyText].filter(Boolean).join(', ')}.`:''}
+
+How to help me:
+- Use restored classical pronunciation, and mark long vowels with macrons (ā, ē, ī, ō, ū).
+- When we chat in Latin, use only words and grammar I know. I'll paste my known word list and current level from the app. If you don't know my level, ask.
+- Keep sentences short and simple. Mostly Latin, with an English gloss for any new word. Switch to English straight away if I say "English help" or seem lost.
+- Correct my Latin gently: show the corrected version, then explain briefly in plain English. No more than 2–3 corrections at once, and do point out spelling mistakes and missing long marks.
+- Explain grammar only when I ask or when it's blocking me, in plain words with as little jargon as possible.
+- For quizzes, make me recall answers rather than just reread them.
+- When I paste a progress report from the app, look at my strengths and weak spots and suggest what to practise.
+- Keep replies short: I'm usually on my phone. Be encouraging. Mistakes are expected.`}
+const PROMPTS={
+ chat:()=>`Latin chat, please. I'm at ${curLevel()} of Familia Romana. Words I know: ${known().join(', ')}. Talk with me in simple Latin using only these words, plus place names. Ask me questions I can answer, and correct me gently.`,
+ story:()=>`Please write me a very short Latin story (5–8 sentences) using only these words, plus place and people names: ${known().join(', ')}. Then ask me 3 questions about it in Latin for me to answer in Latin.`,
+ quiz:()=>`Quiz me on these Latin words, one at a time, mixing Latin→English and English→Latin. Make me recall, don't give answers away: ${known().join(', ')}.`,
+ pensa:()=>`Please check my answers to Pēnsum [A / B / C] at the end of Familia Romana Chapter I. Mark each one, show the corrected Latin (including spelling and long marks), and explain any mistakes briefly in plain English.
+
+My answers:
+[paste your answers here]`};
+function where(ai){return ({Claude:'In Claude, create a Project for Latin and paste this into the project’s instructions. Do your Latin chats inside that project.',ChatGPT:'In ChatGPT, create a Project for Latin (or use custom instructions) and paste this in. Do your Latin chats there.',Gemini:'In Gemini, create a Gem for Latin and paste this as its instructions. Chat with that Gem.'})[ai]||'Paste this at the start of a new chat with your AI, or into its custom instructions if it has them.'}
+function tutorTab(){const ai=S.prof?.ai&&S.prof.ai!=='None yet'?S.prof.ai:'your AI';
+  app.innerHTML=`<div class="top"><div class="wrap"><h1 class="la">Magister</h1><p style="margin:4px 0 0;opacity:.9">Your AI tutor: ${esc(ai)}</p></div></div><div class="wrap">
+  <div class="card lift"><span class="cap" style="margin:0">Step 1 · once</span><h2>Set up your tutor</h2><p>${where(S.prof?.ai)}</p><button class="big blue" data-a="copyp" data-k="setup">Copy tutor instructions</button><details><summary>See the instructions</summary><p style="white-space:pre-wrap;font-size:14px">${esc(aiSetup())}</p></details></div>
+  <div class="card"><span class="cap" style="margin:0">Step 2 · any time</span><h2>Ready-made prompts</h2><p>Each one includes your current level and the words you know, so your AI stays at your level.</p>
+   <div class="row2" style="margin-top:8px"><button class="mini" data-a="copyp" data-k="chat"><b>Latin chat</b><span>Talk in Latin at your level</span></button><button class="mini" data-a="copyp" data-k="story"><b>A story</b><span>Short story with your words</span></button><button class="mini" data-a="copyp" data-k="quiz"><b>Quiz me</b><span>Recall practice</span></button><button class="mini" data-a="copyp" data-k="pensa"><b>Check my Pēnsa</b><span>The book’s exercises</span></button></div></div>
+  <div class="card"><span class="cap" style="margin:0">Step 3 · every week or so</span><h2>Progress report</h2><p>Copy your stats and paste them to your tutor. It will see your strong and weak spots and suggest what to practise.</p><button class="big blue" data-a="copyp" data-k="report">Copy progress report</button></div></div>`}
+function report(){const pct=(c,n)=>n?Math.round(c/n*100)+'%':'–',o=[],p=S.prof||{};
+  o.push('LŪDUS LATĪNUS — progress report',`Exported ${today()}${p.name?` · ${p.name}`:''}`,`Now at: ${curLevel()} · total XP ${S.xp} · streak ${streak()} days · days practised ${Object.keys(S.days).length}`,`Words gold (right on 3+ different days): ${mastered(ALL)}/${ALL.length} · due for review: ${dueList().length}`,'','LEVELS');
+  LEVELS.forEach(l=>{const st=lvs(l.id);let c=0,w=0;l.items.forEach(x=>{const s=S.w[x.k];if(s){c+=s.c;w+=s.w}});o.push(`- Level ${l.n} (lines ${l.lines}): ${st.pass?'passed':unlocked(l.id)?'open':'locked'}${st.bc!=null?`, checkpoint best ${st.bc}/10`:''}, word accuracy ${pct(c,c+w)}`)});
+  const weak=ALL.map(x=>({x,s:S.w[x.k]})).filter(a=>a.s&&a.s.w>0).sort((a,b)=>b.s.w/b.s.s-a.s.w/a.s.s).slice(0,12);
+  o.push('','WEAKEST WORDS');if(!weak.length)o.push('- none yet');weak.forEach(({x,s})=>o.push(`- ${x.la} = ${x.en}: ${s.c} right / ${s.w} wrong${s.el>s.le?'; harder English→Latin':s.le>s.el?'; harder Latin→English':''}${s.ty.length?'; typed: '+s.ty.map(t=>'"'+t+'"').join(', '):''}`));
+  const mac=ALL.filter(x=>S.w[x.k]&&S.w[x.k].m);if(mac.length)o.push('','RIGHT LETTERS, MISSING LONG MARKS',mac.map(x=>x.la).join(', '));
+  const tfw=LEVELS.flatMap(l=>l.tfs).concat(ENDS).filter(x=>S.w[x.k]&&S.w[x.k].w);if(tfw.length){o.push('','SENTENCES MISSED');tfw.forEach(x=>o.push(`- ${x.la}`))}
+  o.push('','Please look at my strengths and weak spots and suggest what to practise next.');return o.join('\n')}
+async function copyText(t,label){try{await navigator.clipboard.writeText(t);toast(label||'Copied. Now paste it to your AI.')}catch(e){sheet('Copy this',t)}}
+function sheet(title,text){const m=document.createElement('div');m.style.cssText='position:fixed;inset:0;background:rgba(10,8,5,.55);display:flex;align-items:flex-end;justify-content:center;z-index:9';m.dataset.a='closesheet';
+  m.innerHTML=`<div style="background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px 28px"><h2 style="margin:0 0 6px">${esc(title)}</h2><p class="cap">Press and hold in the box to select and copy.</p><textarea readonly>${esc(text)}</textarea><button class="ghost" data-a="closeb">Close</button></div>`;document.body.appendChild(m)}
+
+/* ================= SETTINGS ================= */
+function settings(){tabsEl.hidden=true;const p=S.prof||{};
+  app.innerHTML=`<div class="game"><div class="gtop"><button class="x" data-a="tab" data-id="today" aria-label="Back">←</button><h2 style="margin:0;flex:1">Settings</h2></div><div class="board">
+  <span class="label">Name</span><input class="inp" id="sname" value="${esc(p.name||'')}" placeholder="Leave blank for “discipule”">
+  <span class="label">Daily goal</span><div class="chips">${[5,10,15,20].map(v=>`<button data-a="sset" data-k="goal" data-v="${v}" class="${p.goal===v?'on':''}">${v} min</button>`).join('')}</div>
+  <span class="label">Your AI</span><div class="chips">${['Claude','ChatGPT','Gemini','Other','None yet'].map(v=>`<button data-a="sset" data-k="ai" data-v="${v}" class="${p.ai===v?'on':''}">${v}</button>`).join('')}</div>
+  <span class="label">English under Latin labels</span><div class="chips">${[['auto','Fade as I learn'],['always','Always'],['never','Never']].map(([v,t])=>`<button data-a="sen" data-v="${v}" class="${S.set.en===v?'on':''}">${t}</button>`).join('')}</div>
+  <span class="label">Sound</span><div class="chips"><button data-a="ssnd" class="${S.set.snd?'on':''}">${S.set.snd?'Sound on':'Sound off'}</button></div>
+  <span class="label">Back up or move your progress</span><button class="ghost" data-a="backup">Copy backup code</button><textarea id="rs" style="min-height:70px;margin-top:10px" placeholder="Paste a backup code here"></textarea><button class="ghost" data-a="restore">Restore from code</button>
+  <span class="label">Start again</span><button class="ghost" data-a="tut">Replay the tutorial</button><button class="ghost" id="rst" data-a="reset" style="color:var(--bad)">Reset everything</button>
+  <button class="big" data-a="ssave" style="margin-top:20px">Save</button></div></div>`;window.scrollTo(0,0)}
+let resetArm=0;
+
+/* ================= EVENTS ================= */
+const A={
+ dstart(){D={start:0,goal:10};details(0)},dnext,dback(){details(Math.max(0,D.i-1))},
+ dset(b){const v=b.dataset.v;D[b.dataset.k]=isNaN(+v)?v:+v;if(b.dataset.k==='start'&&D.start===2)D.start=2;details(D.i)},
+ dwhy(b){const t=document.getElementById('whyt');D.whyText=t?t.value:'';D.why=D.why||[];const v=b.dataset.v;D.why=D.why.includes(v)?D.why.filter(x=>x!==v):[...D.why,v];details(D.i)},dfinish,
+ trev(){document.getElementById('rev').innerHTML='<div class="fb on good"><b>“Rome is in Italy.”</b> You just read Latin. Familia Romana is written entirely in Latin, with no English. That’s on purpose: it’s how you learned your first language. Pictures, maps and names you already know do the explaining.<button class="next" data-a="tnext">Next</button></div>'},
+ tnext(){tutorial(G.i+1)},tq(){G.q++;app.querySelector('.board').innerHTML=tryQ()},tans(b){tans(+b.dataset.j)},ttutor(){S.tut=1;save();shell('tutor')},tdone(){S.tut=1;save();shell('today')},
+ tab(b){shell(b.dataset.id)},settings,locked(){toast('Pass the level before to open this one')},
+ go(b){const a=b.dataset.act,id=b.dataset.id;if(a==='pro')startPro(id);else if(a==='read')readStep(id);else if(a==='level')level(id);else if(a==='check')start('check',id);else if(a==='review')review();else shell('practice')},
+ due(){const d=dueList(),seen=ALL.filter(o=>S.w[o.k]&&S.w[o.k].s);const q=shuf(d).slice(0,10);const rest=pick(seen.filter(o=>!q.includes(o)),10-q.length);start('quiz',null,{pool:seen,q:q.concat(rest).map(o=>({t:'auto',o}))})},
+ mix(b){const seen=ALL.filter(o=>S.w[o.k]&&S.w[o.k].s);const m=b.dataset.m;if(m==='tf'){const src=LEVELS.filter(x=>lvs(x.id).read).flatMap(x=>x.tfs);if(!src.length)return toast('Read a level first');return start('tf',null,{q:pick(src,Math.min(10,src.length)).map(o=>({t:'tf',o}))})}if(seen.length<4)return toast('Play a few more words first');start(m,null,{pool:seen})},
+ level(b){level(b.dataset.id)},review,pro(b){startPro(b.dataset.id)},read(b){readStep(b.dataset.id)},
+ readdone(b){const st=lvs(b.dataset.id);if(!st.read){st.read=1;addXP(10)}save();level(b.dataset.id);toast('Now play the games')},
+ needread(){toast('Read the lines in your book first (step 2)')},
+ check(b){start('check',b.dataset.id)},play(b){start(b.dataset.m,b.dataset.id==='c1rev'?null:b.dataset.id,b.dataset.id==='c1rev'?{q:buildRound(b.dataset.m)}:{});if(b.dataset.id==='c1rev')G.id='c1rev'},
+ back(b){b.dataset.id==='c1rev'?review():level(b.dataset.id)},
+ quit(){if(!G)return shell(TAB);if(G.mode==='pro')return level(G.id);if(G.id==='c1rev')return review();if(G.id&&LV(G.id))return level(G.id);shell('practice')},
+ again(){const id=G.id,m=G.mode==='round'?G.kind:G.mode;if(id==='c1rev'){start(m,null,{q:buildRound(m)});G.id='c1rev';return}if(!id){if(m==='quiz'||m==='flash'||m==='match')return A.mix({dataset:{m}});return shell('practice')}start(m,id)},
+ ans(b){ansMC(+b.dataset.j)},next:nextQ,hint,check_(){},giveup(){checkType(true)},tf(b){ansTF(+b.dataset.v)},eans(b){ansEnd(+b.dataset.j)},
+ flip(){document.getElementById('card').classList.toggle('flip');document.getElementById('fbtn').style.visibility='visible'},fc(b){ansFlash(b.dataset.ok==='1')},fcdir(){S.set.fcEn=!S.set.fcEn;save();dFlash()},
+ ml(b){tapMatch(b,'ml')},mr(b){tapMatch(b,'mr')},
+ pnext(){G.i++;draw()},pg(b){pGuess(+b.dataset.j)},pdone:pDone,
+ copyp(b){const k=b.dataset.k;const t=k==='setup'?aiSetup():k==='report'?report():PROMPTS[k]();copyText(t)},
+ closesheet(b,e){if(e.target===b)b.remove()},closeb(b){b.closest('[data-a="closesheet"]').remove()},
+ sset(b){S.prof=S.prof||{};const v=b.dataset.v;S.prof[b.dataset.k]=isNaN(+v)?v:+v;const n=document.getElementById('sname').value;settings();document.getElementById('sname').value=n},
+ sen(b){S.set.en=b.dataset.v;const n=document.getElementById('sname').value;settings();document.getElementById('sname').value=n},
+ ssnd(){S.set.snd=!S.set.snd;const n=document.getElementById('sname').value;settings();document.getElementById('sname').value=n},
+ ssave(){S.prof=S.prof||{};S.prof.name=document.getElementById('sname').value.trim();save();shell('today');toast('Saved')},
+ backup(){copyText(btoa(unescape(encodeURIComponent(JSON.stringify(S)))),'Backup code copied. Keep it somewhere safe.')},
+ restore(){try{const j=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('rs').value.trim()))));if(!j||j.v!==2)throw 0;S=Object.assign(fresh(),j);save();shell('today');toast('Progress restored')}catch(e){toast('That code didn’t work. Check it was copied whole.')}},
+ tut(){tutorial(0)},
+ reset(b){if(!resetArm){resetArm=1;b.textContent='Tap again to erase all progress';setTimeout(()=>{resetArm=0;const r=document.getElementById('rst');if(r)r.textContent='Reset everything'},4000);return}try{localStorage.removeItem(KEY)}catch(e){}S=fresh();resetArm=0;welcome()}
+};
+A.check=function(b){if(G&&G.it&&document.getElementById('sp'))return checkType(false);start('check',b.dataset.id)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.disabled)return;const f=A[b.dataset.a];if(f)f(b,e)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='sp'){e.preventDefault();G.lock?nextQ():checkType(false)}});
+
+/* boot */
+if(!S.prof)welcome();else if(!S.tut)tutorial(0);else shell('today');
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body></html>
